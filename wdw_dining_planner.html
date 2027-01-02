@@ -1,0 +1,1769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WDW Dining Strategy Planner</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            navy: {
+              800: '#162447',
+              900: '#0f1b38',
+              950: '#091124',
+            },
+            gold: {
+              400: '#f5c451',
+              500: '#e5a922',
+              600: '#c78c10',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+
+    /* High-contrast light mode for ALL form controls (including native date pickers & dropdowns) */
+    input, select, textarea {
+      color-scheme: light !important;
+      background-color: #ffffff !important;
+      color: #0f172a !important;
+      border: 1px solid #cbd5e1;
+    }
+    input::placeholder, textarea::placeholder {
+      color: #64748b !important;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #e5a922 !important;
+      box-shadow: 0 0 0 3px rgba(229, 169, 34, 0.25) !important;
+    }
+    select option {
+      background-color: #ffffff;
+      color: #0f172a;
+    }
+
+    .tab-active {
+      background-color: #0f1b38;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(15, 27, 56, 0.22);
+    }
+    .tab-inactive {
+      background-color: #ffffff;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+    }
+    .tab-inactive:hover {
+      background-color: #f8fafc;
+      color: #0f1b38;
+    }
+
+    @keyframes slideUp {
+      from { transform: translate(-50%, 16px); opacity: 0; }
+      to { transform: translate(-50%, 0); opacity: 1; }
+    }
+    .toast-enter { animation: slideUp 0.22s ease-out forwards; }
+
+    /* Clean print stylesheet */
+    @media print {
+      header, .no-print, #toast-container, #confirm-modal, #import-banner { display: none !important; }
+      body { background: #ffffff !important; color: #000000 !important; }
+      .print-only { display: block !important; }
+      .tab-panel { display: block !important; }
+      #panel-directory, #panel-strategy { display: none !important; }
+      .card-shadow { box-shadow: none !important; border: 1px solid #cbd5e1 !important; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ===================== HEADER & NAVIGATION ===================== -->
+  <header class="bg-navy-900 text-white shadow-lg sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand / Castle SVG Icon -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gold-500/20 border border-gold-400/40 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6 text-gold-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 1l1.4 3.2L15 5v2.5h1.5V6l1.2-2.2L19 6v4.5h1.5V9l1-1.5L22.5 9v12h-21V9l1-1.5L3.5 9v1.5H5V6l1.3-2.2L7.5 6v1.5H9V5l1.6-.8L12 1zm-1.5 14v6h3v-6a1.5 1.5 0 0 0-3 0z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight leading-tight">
+            WDW Dining <span class="text-gold-400">Strategy Planner</span>
+          </h1>
+          <p class="text-[11px] sm:text-xs text-slate-300 leading-tight">
+            60-Day Windows • 124+ Dining &amp; Quick Service Locations • Priority &amp; Alert Tracker
+          </p>
+        </div>
+      </div>
+
+      <!-- Back Link + Settings Gear -->
+      <div class="flex items-center gap-2">
+        <a id="back-to-planner-link" href="#" target="_self"
+           class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-medium transition border border-white/15">
+          <svg class="w-4 h-4 text-gold-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+          </svg>
+          <span>Back to Park Planner</span>
+      <!-- Back Link (Zero-config relative link to sibling index.html) -->
+      <div class="flex items-center gap-2">
+        <a id="back-to-planner-link" href="index.html" target="_self"
+           class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-medium transition border border-white/15">
+          <svg class="w-4 h-4 text-gold-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+          </svg>
+          <span>Back to Park Planner</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Print-only Header -->
+  <div class="hidden print-only px-6 pt-4 pb-2 border-b border-slate-300">
+    <h1 class="text-2xl font-bold">WDW Dining Strategy Plan</h1>
+    <p id="print-meta" class="text-sm text-slate-600 mt-1"></p>
+  </div>
+
+  <!-- ===================== MAIN CONTENT ===================== -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 space-y-6">
+
+    <!-- URL IMPORT BANNER (shown only when loaded via query params) -->
+    <div id="import-banner" class="hidden bg-emerald-50 border border-emerald-300 text-emerald-900 rounded-xl px-4 py-3 flex items-center justify-between gap-3 shadow-sm">
+      <div class="flex items-center gap-2.5 text-xs sm:text-sm font-semibold">
+        <svg class="w-5 h-5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        <span id="import-banner-text">Loaded trip details from Park Planner</span>
+      </div>
+      <button id="dismiss-import-banner" type="button" class="text-emerald-700 hover:text-emerald-950 font-bold text-lg leading-none px-1" aria-label="Dismiss banner">&times;</button>
+    </div>
+
+    <!-- TRIP & 60-DAY BOOKING WINDOW CALCULATOR -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden card-shadow">
+      <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-lg bg-navy-900 text-gold-400 flex items-center justify-center font-bold text-sm">60</span>
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-navy-900">Trip &amp; 60-Day Booking Window Calculator</h2>
+            <p class="text-xs text-slate-600">High-contrast dates &amp; party setup — calculates exact 6:00 AM Eastern Time booking openings</p>
+          </div>
+        </div>
+        <!-- Resort vs Off-Property Toggle -->
+        <div class="flex items-center gap-2 no-print">
+          <span class="text-xs font-semibold text-slate-700">Guest Type:</span>
+          <div class="inline-flex rounded-lg bg-slate-200 p-0.5 text-xs font-semibold">
+            <button id="guest-resort-btn" type="button" class="px-3 py-1.5 rounded-md transition bg-navy-900 text-white shadow-sm">
+              Disney Resort (+10)
+            </button>
+            <button id="guest-offprop-btn" type="button" class="px-3 py-1.5 rounded-md transition text-slate-700 hover:text-navy-900">
+              Off-Property
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- High-Contrast Light Inputs -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div>
+              <label for="adultsSelect" class="block text-xs font-bold text-slate-700 mb-1"># of Adults</label>
+              <select id="adultsSelect" class="w-full rounded-lg px-3 py-2 text-sm font-medium"></select>
+            </div>
+            <div>
+              <label for="kidsSelect" class="block text-xs font-bold text-slate-700 mb-1"># of Kids</label>
+              <select id="kidsSelect" class="w-full rounded-lg px-3 py-2 text-sm font-medium"></select>
+            </div>
+            <div class="col-span-2 flex flex-col justify-end pb-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="totalPartyDisplay" class="inline-flex items-center px-2.5 py-1.5 rounded-lg bg-slate-100 border border-slate-300 text-xs font-bold text-navy-900">
+                  Total Party: 2
+                </span>
+                <span id="gratuityBadge" class="hidden inline-flex items-center px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-300 text-[11px] font-semibold text-amber-900">
+                  Auto 18% Gratuity Applies
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label for="stay1Select" class="block text-xs font-bold text-slate-700 mb-1">Stay 1 Resort</label>
+              <select id="stay1Select" class="w-full rounded-lg px-3 py-2 text-sm font-medium"></select>
+            </div>
+            <div>
+              <label for="checkIn" class="block text-xs font-bold text-slate-700 mb-1">Check-In Date</label>
+              <input id="checkIn" type="date" class="w-full rounded-lg px-3 py-2 text-sm font-medium" />
+            </div>
+            <div>
+              <label for="checkOut" class="block text-xs font-bold text-slate-700 mb-1">Check-Out Date</label>
+              <input id="checkOut" type="date" class="w-full rounded-lg px-3 py-2 text-sm font-medium" />
+            </div>
+          </div>
+
+          <!-- Stay 2 (Split Stay) Toggle & Inputs -->
+          <div class="pt-1">
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none no-print">
+              <input id="toggle-split-stay" type="checkbox" class="w-4 h-4 rounded border-slate-300 text-navy-900 focus:ring-gold-500" />
+              <span class="text-xs sm:text-sm font-bold text-navy-900">Split Stay (Add Stay 2)</span>
+              <span class="text-[11px] text-slate-600">— Each Disney resort stay has its own 60-day window</span>
+            </label>
+
+            <div id="stay2-inputs" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3 p-3.5 rounded-xl bg-amber-50 border border-amber-300">
+              <div>
+                <label for="stay2Select" class="block text-xs font-bold text-amber-950 mb-1">Stay 2 Resort</label>
+                <select id="stay2Select" class="w-full rounded-lg px-3 py-2 text-sm font-medium"></select>
+              </div>
+              <div>
+                <label for="stay2Start" class="block text-xs font-bold text-amber-950 mb-1">Stay 2 Check-In Date</label>
+                <input id="stay2Start" type="date" class="w-full rounded-lg px-3 py-2 text-sm font-medium" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Calculated 60-Day Windows Output -->
+        <div class="lg:col-span-5 flex flex-col justify-center gap-3" id="booking-windows-output"></div>
+      </div>
+    </section>
+
+    <!-- TAB NAVIGATION + QUICK ACTIONS -->
+    <div class="flex flex-wrap items-center justify-between gap-3 no-print">
+      <nav class="flex flex-wrap gap-2" role="tablist" aria-label="Planner sections">
+        <button id="tab-plan" type="button" role="tab" aria-selected="true"
+                class="tab-active px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2">
+          <span>My Dining Plan</span>
+          <span id="plan-count-badge" class="px-2 py-0.5 text-xs rounded-full bg-gold-500 text-navy-950 font-bold">0</span>
+        </button>
+        <button id="tab-directory" type="button" role="tab" aria-selected="false"
+                class="tab-inactive px-4 py-2.5 rounded-xl text-sm font-semibold transition">
+          Dining Directory (124 Spots)
+        </button>
+        <button id="tab-strategy" type="button" role="tab" aria-selected="false"
+                class="tab-inactive px-4 py-2.5 rounded-xl text-sm font-semibold transition">
+          Strategy Guide &amp; Alert Apps
+        </button>
+      </nav>
+
+      <!-- Export / Print / Reset -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="export-sheets-btn" type="button"
+                class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition shadow-sm flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/>
+          </svg>
+          <span>Copy for Sheets</span>
+        </button>
+        <button id="print-btn" type="button"
+                class="px-3 py-2 rounded-lg bg-white hover:bg-slate-50 text-navy-900 border border-slate-300 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+          </svg>
+          <span>Print / PDF</span>
+        </button>
+        <button id="reset-plan-btn" type="button"
+                class="px-3 py-2 rounded-lg bg-white hover:bg-red-50 text-red-600 border border-red-200 text-xs sm:text-sm font-semibold transition">
+          Reset All
+        </button>
+      </div>
+    </div>
+
+    <!-- ===================== TAB 1: MY DINING PLAN ===================== -->
+    <section id="panel-plan" class="tab-panel space-y-5">
+      <!-- KPI Summary Bar -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="bg-white rounded-xl p-4 border border-slate-200 card-shadow">
+          <p class="text-xs font-semibold text-slate-500">Total Planned</p>
+          <p id="kpi-total" class="text-2xl font-extrabold text-navy-900 mt-1">0</p>
+        </div>
+        <div class="bg-white rounded-xl p-4 border border-slate-200 card-shadow">
+          <p class="text-xs font-semibold text-slate-500">Booked (ADRs)</p>
+          <p id="kpi-booked" class="text-2xl font-extrabold text-emerald-600 mt-1">0</p>
+        </div>
+        <div class="bg-white rounded-xl p-4 border border-slate-200 card-shadow">
+          <p class="text-xs font-semibold text-slate-500">Active Alerts</p>
+          <p id="kpi-alerts" class="text-2xl font-extrabold text-amber-600 mt-1">0</p>
+        </div>
+        <div class="bg-white rounded-xl p-4 border border-slate-200 card-shadow">
+          <p class="text-xs font-semibold text-slate-500">Still Needed (ADRs)</p>
+          <p id="kpi-needed" class="text-2xl font-extrabold text-slate-700 mt-1">0</p>
+        </div>
+      </div>
+
+      <!-- View Controls -->
+      <div class="flex flex-wrap items-center justify-between gap-3 no-print">
+        <div class="inline-flex rounded-lg bg-white border border-slate-300 p-0.5 text-xs font-semibold shadow-sm">
+          <button id="view-by-day-btn" type="button" class="px-3 py-1.5 rounded-md bg-navy-900 text-white transition">
+            Group by Trip Day
+          </button>
+          <button id="view-by-priority-btn" type="button" class="px-3 py-1.5 rounded-md text-slate-700 hover:text-navy-900 transition">
+            6:00 AM Priority Order
+          </button>
+        </div>
+        <button id="jump-to-directory-btn" type="button"
+                class="px-4 py-2 rounded-xl bg-gold-500 hover:bg-gold-600 text-navy-950 text-xs sm:text-sm font-bold shadow-sm transition">
+          + Add Restaurants from Directory
+        </button>
+      </div>
+
+      <!-- My Dining Plan Color-Coded Pill Category Filter Chip Bar -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2.5 no-print">
+        <div class="flex flex-wrap items-center gap-2" id="plan-chip-bar">
+          <button type="button" data-plan-chip="ALL" class="plan-chip px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#0f172a] text-white transition shadow-sm">All</button>
+          <button type="button" data-plan-chip="TS" class="plan-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition">Table Service</button>
+          <button type="button" data-plan-chip="QS" class="plan-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100 transition">Quick Service</button>
+          <button type="button" data-plan-chip="MO" class="plan-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition">Mobile Order</button>
+          <button type="button" data-plan-chip="CHAR" class="plan-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-800 border border-rose-200 hover:bg-rose-100 transition">Character Dining</button>
+          <button type="button" data-plan-chip="LOUNGE" class="plan-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-purple-50 text-purple-800 border border-purple-200 hover:bg-purple-100 transition">Lounge</button>
+          <button type="button" data-plan-chip="OT" class="plan-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-sky-50 text-sky-800 border border-sky-200 hover:bg-sky-100 transition">OpenTable Bypass</button>
+        </div>
+        <p id="plan-count-readout" class="text-xs font-bold text-slate-600">Showing 0 of 0 saved dining items</p>
+      </div>
+
+      <!-- Plan Container -->
+      <div id="my-plan-container" class="space-y-4"></div>
+    </section>
+
+    <!-- ===================== TAB 2: COMPREHENSIVE DINING DIRECTORY ===================== -->
+    <section id="panel-directory" class="tab-panel hidden space-y-5">
+      <!-- Search & Filter Bar -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="lg:col-span-2">
+            <label for="dir-search" class="block text-xs font-bold text-slate-700 mb-1">Search Restaurant, Resort, or Cuisine</label>
+            <input id="dir-search" type="search" placeholder="e.g., Space 220, Tusker, Character, Steak, Sushi, Lounge..."
+                   class="w-full rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label for="dir-location" class="block text-xs font-bold text-slate-700 mb-1">Location / Park</label>
+            <select id="dir-location" class="w-full rounded-lg px-3 py-2 text-sm font-medium">
+              <option value="ALL">All Locations (124)</option>
+              <option value="Magic Kingdom">Magic Kingdom</option>
+              <option value="EPCOT">EPCOT</option>
+              <option value="Hollywood Studios">Hollywood Studios</option>
+              <option value="Animal Kingdom">Animal Kingdom</option>
+              <option value="Disney Resorts">Disney Resorts</option>
+              <option value="Disney Springs">Disney Springs</option>
+            </select>
+          </div>
+          <div>
+            <label for="dir-tier" class="block text-xs font-bold text-slate-700 mb-1">Difficulty Tier</label>
+            <select id="dir-tier" class="w-full rounded-lg px-3 py-2 text-sm font-medium">
+              <option value="ALL">All Tiers</option>
+              <option value="1">Tier 1: Must-Do / Hardest (Book First)</option>
+              <option value="2">Tier 2: Popular / Moderate</option>
+              <option value="3">Tier 3: Moderate / Flexible</option>
+              <option value="QS">Quick Service (No ADR Needed)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Dining Directory Color-Coded Pill Category Filter Chip Bar -->
+        <div class="space-y-2.5 pt-3 border-t border-slate-200">
+          <div class="flex flex-wrap items-center gap-2" id="dir-chip-bar">
+            <button type="button" data-chip="ALL" class="dir-chip px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#0f172a] text-white transition shadow-sm">All</button>
+            <button type="button" data-chip="TS" class="dir-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition">Table Service</button>
+            <button type="button" data-chip="QS" class="dir-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100 transition">Quick Service</button>
+            <button type="button" data-chip="MO" class="dir-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition">Mobile Order</button>
+            <button type="button" data-chip="CHAR" class="dir-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-800 border border-rose-200 hover:bg-rose-100 transition">Character Dining</button>
+            <button type="button" data-chip="LOUNGE" class="dir-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-purple-50 text-purple-800 border border-purple-200 hover:bg-purple-100 transition">Lounge</button>
+            <button type="button" data-chip="OT" class="dir-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-sky-50 text-sky-800 border border-sky-200 hover:bg-sky-100 transition">OpenTable Bypass</button>
+          </div>
+          <p id="dir-count" class="text-xs font-bold text-slate-600"></p>
+        </div>
+      </div>
+
+      <!-- Directory Grid -->
+      <div id="directory-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- ===================== TAB 3: STRATEGY GUIDE & ALERT APPS ===================== -->
+    <section id="panel-strategy" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-2">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-lg bg-navy-900 text-gold-400 flex items-center justify-center font-bold text-sm">1</span>
+            <h3 class="text-base font-bold text-navy-900">The 60-Day +10 Split-Stay Rule</h3>
+          </div>
+          <p class="text-sm text-slate-700 leading-relaxed">
+            Online reservations open at <strong>6:00 AM Eastern Time</strong> (7:00 AM ET by phone) exactly 60 days prior to check-in. Disney Resort guests can book for their entire stay (up to 10 days) on day 60.
+          </p>
+          <p class="text-xs text-amber-900 bg-amber-50 border border-amber-300 rounded-lg p-2.5">
+            <strong>Split Stay Tip:</strong> Each resort confirmation has its own separate 60-day window. Book Stay 1's window first, then Stay 2's window when its 60-day date arrives.
+          </p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-2">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-lg bg-navy-900 text-gold-400 flex items-center justify-center font-bold text-sm">2</span>
+            <h3 class="text-base font-bold text-navy-900">Priority Booking Order</h3>
+          </div>
+          <p class="text-sm text-slate-700 leading-relaxed">
+            Never book chronologically. Start with your <strong>Tier 1</strong> ultra-competitive restaurants first—and target the <strong>later days of your trip</strong> where fewer guests have access to the window yet.
+          </p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-2">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-lg bg-navy-900 text-gold-400 flex items-center justify-center font-bold text-sm">3</span>
+            <h3 class="text-base font-bold text-navy-900">OpenTable &amp; Landry's Select Club Bypasses</h3>
+          </div>
+          <p class="text-sm text-slate-700 leading-relaxed">
+            Most Disney Springs restaurants—plus <strong>Yak &amp; Yeti</strong> in Animal Kingdom—accept bookings on <strong>OpenTable</strong>, completely bypassing My Disney Experience. For Yak &amp; Yeti, Rainforest Cafe, and T-REX, the <strong>Landry's Select Club</strong> gives priority walk-up seating.
+          </p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-2">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-lg bg-navy-900 text-gold-400 flex items-center justify-center font-bold text-sm">4</span>
+            <h3 class="text-base font-bold text-navy-900">The 24–48 Hour Cancellation Wave</h3>
+          </div>
+          <p class="text-sm text-slate-700 leading-relaxed">
+            Most dining reservations carry a per-person no-show fee if missed (cancel at least 2 hours prior at most spots). Leave your dining alerts running right up through your trip—the biggest drops happen <strong>24–48 hours before</strong> and the <strong>morning of</strong>.
+          </p>
+        </div>
+      </div>
+
+      <!-- Alert Services Comparison Table -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 bg-slate-50 border-b border-slate-200">
+          <h3 class="text-base sm:text-lg font-bold text-navy-900">Dining Alert Apps &amp; Services Comparison</h3>
+          <p class="text-xs text-slate-600 mt-0.5">Monitors My Disney Experience 24/7 and notifies you the second a cancellation opens (pricing subject to change)</p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-slate-100 text-slate-700 text-xs uppercase tracking-wider">
+              <tr>
+                <th class="px-4 py-3 font-bold">Service</th>
+                <th class="px-4 py-3 font-bold">Format</th>
+                <th class="px-4 py-3 font-bold">Alerts &amp; Delivery</th>
+                <th class="px-4 py-3 font-bold">Best For</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 text-slate-700">
+              <tr class="hover:bg-slate-50">
+                <td class="px-4 py-3 font-bold text-navy-900">MouseWatcher</td>
+                <td class="px-4 py-3">Web app</td>
+                <td class="px-4 py-3">SMS + Email (direct booking link)</td>
+                <td class="px-4 py-3">Speed &amp; reliability for single-restaurant alerts</td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="px-4 py-3 font-bold text-navy-900">Park Drop</td>
+                <td class="px-4 py-3">Web app</td>
+                <td class="px-4 py-3">SMS + Email (direct booking link)</td>
+                <td class="px-4 py-3">Covering up to 7 days under one flexible alert</td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="px-4 py-3 font-bold text-navy-900">MouseDining</td>
+                <td class="px-4 py-3">Web app</td>
+                <td class="px-4 py-3">Free email; paid SMS + multi-person</td>
+                <td class="px-4 py-3">Sharing alerts across multiple adults in your party</td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="px-4 py-3 font-bold text-navy-900">Stakeout</td>
+                <td class="px-4 py-3">iOS / Android app</td>
+                <td class="px-4 py-3">Free push (1 alert); paid SMS</td>
+                <td class="px-4 py-3">Simple mobile push alerts that stay active after a match</td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="px-4 py-3 font-bold text-navy-900">TouringPlans</td>
+                <td class="px-4 py-3">Web app</td>
+                <td class="px-4 py-3">Free email; paid SMS</td>
+                <td class="px-4 py-3">Long planning windows on a small budget</td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="px-4 py-3 font-bold text-navy-900">Add More Magic</td>
+                <td class="px-4 py-3">Concierge service</td>
+                <td class="px-4 py-3">Books automatically via MDE</td>
+                <td class="px-4 py-3">Zero-stress "must-do" tables without racing links</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-500 no-print">
+    WDW Dining Strategy Planner • Standalone client-side app • All trip &amp; dining data stays in your browser via <code class="bg-slate-200 px-1 rounded">localStorage</code>.
+  </footer>
+
+  <!-- ===================== CONFIRM RESET MODAL ===================== -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-navy-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 space-y-4">
+      <h3 class="text-lg font-bold text-navy-900">Reset All Data?</h3>
+      <p class="text-sm text-slate-600">
+        This will clear your trip dates, resort names, party size, daily park tags, planned restaurants, alert trackers, and notes.
+      </p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="cancel-reset-btn" type="button" class="px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>
+        <button id="confirm-reset-btn" type="button" class="px-4 py-2 rounded-lg text-sm font-bold bg-red-600 text-white hover:bg-red-700">Yes, Reset All</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== TOAST CONTAINER ===================== -->
+  <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col gap-2"></div>
+
+  <!-- ===================== APPLICATION LOGIC ===================== -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      'use strict';
+
+      const STORAGE_KEY = 'wdw_dining_strategy_planner_v4';
+
+      const PARK_CODE_MAP = {
+        MK: 'Magic Kingdom',
+        EP: 'EPCOT',
+        EPCOT: 'EPCOT',
+        HS: 'Hollywood Studios',
+        DHS: 'Hollywood Studios',
+        AK: 'Animal Kingdom',
+        DAK: 'Animal Kingdom',
+        DS: 'Disney Springs',
+        REST: 'Rest / Resort Day',
+        ARR: 'Arrival Day',
+        DEP: 'Departure Day'
+      };
+
+      const ALERT_SERVICES = [
+        'None',
+        'MouseWatcher',
+        'Park Drop',
+        'MouseDining',
+        'Stakeout',
+        'TouringPlans',
+        'Add More Magic'
+      ];
+
+      const RESORT_GROUPS = [
+        {
+          label: 'Value Resorts',
+          options: [
+            { value: 'All-Star Movies', codes: ['ASMO', 'ALL-STAR MOVIES'] },
+            { value: 'All-Star Music', codes: ['ASMU', 'ALL-STAR MUSIC'] },
+            { value: 'All-Star Sports', codes: ['ASSP', 'ALL-STAR SPORTS'] },
+            { value: 'Art of Animation', codes: ['AOA', 'ART OF ANIMATION'] },
+            { value: 'Pop Century', codes: ['POP', 'POP CENTURY'] }
+          ]
+        },
+        {
+          label: 'Moderate Resorts',
+          options: [
+            { value: 'Caribbean Beach', codes: ['CBR', 'CARIBBEAN BEACH'] },
+            { value: 'Coronado Springs', codes: ['CSR', 'CORONADO SPRINGS'] },
+            { value: 'Port Orleans French Quarter', codes: ['POFQ', 'FRENCH QUARTER'] },
+            { value: 'Port Orleans Riverside', codes: ['POR', 'RIVERSIDE'] },
+            { value: 'Cabins at Fort Wilderness', codes: ['FW', 'FORT WILDERNESS'] }
+          ]
+        },
+        {
+          label: 'Deluxe Resorts',
+          options: [
+            { value: 'Animal Kingdom Lodge', codes: ['AKL', 'ANIMAL KINGDOM LODGE'] },
+            { value: 'Beach Club', codes: ['BC', 'BEACH CLUB'] },
+            { value: 'BoardWalk Inn', codes: ['BWI', 'BOARDWALK', 'BOARDWALK INN'] },
+            { value: 'Contemporary', codes: ['CR', 'CONTEMPORARY'] },
+            { value: 'Grand Floridian', codes: ['GF', 'GRAND FLORIDIAN'] },
+            { value: 'Polynesian Village', codes: ['POLY', 'POLYNESIAN', 'POLYNESIAN VILLAGE'] },
+            { value: 'Wilderness Lodge', codes: ['WL', 'WILDERNESS LODGE'] },
+            { value: 'Yacht Club', codes: ['YC', 'YACHT CLUB'] }
+          ]
+        },
+        {
+          label: 'Deluxe Villa / DVC Resorts',
+          options: [
+            { value: 'Bay Lake Tower', codes: ['BLT', 'BAY LAKE TOWER'] },
+            { value: 'Boulder Ridge', codes: ['BRV', 'BOULDER RIDGE'] },
+            { value: 'Copper Creek', codes: ['CCV', 'COPPER CREEK'] },
+            { value: 'Riviera', codes: ['RIV', 'RIVIERA'] },
+            { value: 'Saratoga Springs', codes: ['SSR', 'SARATOGA SPRINGS'] },
+            { value: 'Old Key West', codes: ['OKW', 'OLD KEY WEST'] },
+            { value: 'Kidani Village', codes: ['KIDANI', 'KIDANI VILLAGE'] }
+          ]
+        },
+        {
+          label: 'Off-Property / Good Neighbor Hotels',
+          options: [
+            { value: 'Off-Property / Good Neighbor', codes: ['OFF', 'OFF-PROPERTY', 'GOOD NEIGHBOR'] }
+          ]
+        }
+      ];
+
+      // Comprehensive 124-Location WDW Dining Catalog (Table Service, Character, Lounges & Quick Service)
+      const DINING_DATABASE = [
+        // ---- MAGIC KINGDOM: TABLE SERVICE / CHARACTER (8) ----
+        { id: 'mk-crt', name: "Cinderella's Royal Table", location: 'Magic Kingdom', type: 'Character Dining', tier: 1, mobileOrder: false, openTable: false, mealTypes: ['Breakfast', 'Lunch', 'Dinner'], notes: 'Pre-paid princess dining inside the castle. Book first at 6:00 AM ET.' },
+        { id: 'mk-bog', name: 'Be Our Guest Restaurant', location: 'Magic Kingdom', type: 'Table Service', tier: 2, mobileOrder: false, openTable: false, mealTypes: ['Lunch', 'Dinner'], notes: 'Prix-fixe French-inspired menu inside Beast’s castle.' },
+        { id: 'mk-cp', name: 'The Crystal Palace', location: 'Magic Kingdom', type: 'Character Dining', tier: 2, mobileOrder: false, openTable: false, mealTypes: ['Breakfast', 'Lunch', 'Dinner'], notes: 'Winnie the Pooh & Friends buffet on Main Street.' },
+        { id: 'mk-skipper', name: 'Jungle Navigation Co. LTD Skipper Canteen', location: 'Magic Kingdom', type: 'Table Service', tier: 3, mobileOrder: false, openTable: false, mealTypes: ['Lunch', 'Dinner'], notes: 'Best adventurous food & theming in MK; easier to snag.' },
+        { id: 'mk-ltt', name: 'Liberty Tree Tavern', location: 'Magic Kingdom', type: 'Table Service', tier: 2, mobileOrder: false, openTable: false, mealTypes: ['Lunch', 'Dinner'], notes: 'Family-style Thanksgiving feast with Ooey Gooey Toffee Cake.' },
+        { id: 'mk-plaza', name: 'The Plaza Restaurant', location: 'Magic Kingdom', type: 'Table Service', tier: 3, mobileOrder: false, openTable: false, mealTypes: ['Lunch', 'Dinner'], notes: 'Casual Main Street comfort food & ice cream parlor vibes.' },
+        { id: 'mk-tonys', name: "Tony's Town Square Restaurant", location: 'Magic Kingdom', type: 'Table Service', tier: 3, mobileOrder: false, openTable: false, mealTypes: ['Lunch', 'Dinner'], notes: 'Italian dishes with patio views near the park entrance.' },
+        { id: 'mk-diamond', name: 'The Diamond Horseshoe', location: 'Magic Kingdom', type: 'Table Service', tier: 3, mobileOrder: false, openTable: false, mealTypes: ['Lunch', 'Dinner'], notes: 'Shares menu with Liberty Tree Tavern; great fallback.' },
+
+        // ---- MAGIC KINGDOM: QUICK SERVICE / MOBILE ORDER (7) ----
+        { id: 'qs-mk-columbia', name: 'Columbia Harbour House', location: 'Magic Kingdom', type: 'Quick Service', tier: 'QS', mobileOrder: true, openTable: false, mealTypes: ['Lunch', 'Dinner'], notes: 'Top MK QS pick; upstairs seating is quiet and cool.' },
+        { id: 'qs-mk-caseys', name: "Casey's Corner", location: 'Magic Kingdom', type: 'Quick Service', tier: 'QS', mobileOrder: true, openTable: false, mealTypes: ['Lunch', 'Dinner'], notes: 'Classic hot dogs & corn dog nuggets on Main Street.' },
+        { id: 'qs-mk-pecos', name: 'Pecos Bill Tall Tale Inn and Cafe', location: 'Magic Kingdom', type: 'Quick Service', tier: 'QS', mobileOrder: true, openTable: false, mealTypes: ['Lunch', 'Dinner'], notes: 'Tex-Mex bowls & plentiful indoor seating in Frontierland.' },
+        { id: 'qs-mk-cosmic', name: "Cosmic Ray's Starlight Cafe", location: 'Magic Kingdom', type: 'Quick Service', tier: 'QS', mobileOrder: true, openTable: false, mealTypes: ['Lunch', 'Dinner'], notes: 'Huge seating capacity; Sonny Eclipse entertainment.' },
+        { id: 'qs-mk-pinocchio', name: 'Pinocchio Village Haus', location: 'Magic Kingdom', type: 'Quick Service', tier: 'QS', mobileOrder: true, openTable: false, mealTypes: ['Lunch', 'Dinner'], notes: 'Flatbreads & windows overlooking it’s a small world.' },
+        { id: 'qs-mk-sleepy', name: 'Sleepy Hollow Refreshments', location: 'Magic Kingdom', type: 'Quick Service', tier: 'QS', mobileOrder: true, openTable: false, mealTypes: ['Breakfast', 'Lunch', 'Dinner'], notes: 'Famous waffle sandwiches & funnel cakes.' },
+        { id: 'qs-mk-friars', name: "The Friar's Nook", location: 'Magic Kingdom', type: 'Quick Service', tier: 'QS', mobileOrder: true, openTable: false, mealTypes: ['Breakfast', 'Lunch', 'Dinner'], notes: 'Loaded tots & breakfast sandwiches in Fantasyland.' },
+
+        // ---- EPCOT: TABLE SERVICE / CHARACTER / LOUNGE (17) ----
+        { id: 'ep-space-lounge', name: 'Space 220 Lounge', location: 'EPCOT', type: 'Lounge', tier: 1, mobileOrder: false, openTable: false, mealTypes: ['Lunch', 'Dinner', 'Lounge'], notes: 'Hardest reservation in EPCOT. A la carte menu vs full prix-fixe.' },
+        { id: 'ep-space-rest', name: 'Space 220 Restaurant', location: 'EPCOT', type: 'Table Service', tier: 1, mobileOrder: false, openTable: false, mealTypes: ['Lunch', 'Dinner'], notes: 'Immersive space station dining; book later in your trip.' },
+        { id: 'ep-le-cellier', name: 'Le Cellier Steakhouse', location: 'EPCOT', type: 'Table Service', tier: 2, mobileOrder: false, openTable: false, mealTypes: ['Lunch', 'Dinner'], notes: 'Signature Canadian steakhouse known for cheddar cheese soup.' },
+        { id: 'ep-garden-grill', name: 'Garden Grill Restaurant', location: 'EPCOT', type: 'Character Dining', tier: 2, mobileOrder: false, openTable: false, mealTypes: ['Breakfast', 'Lunch', 'Dinner'], notes: 'Chip, Dale, Mickey & Pluto in a rotating restaurant.' },
+        { id: 'ep-akershus', name: 'Akershus Royal Banquet Hall', location: 'EPCOT', type: 'Character Dining', tier: 1, mobileOrder: false, openTable: false, mealTypes: ['Breakfast', 'Lunch', 'Dinner'], notes: 'Princess dining in Norway; great CRT alternative.' },
+        { id: 'ep-via-napoli', name: 'Via Napoli Ristorante e Pizzeria', location: 'EPCOT', type: 'Table Service', tier: 2, mobileOrder: false, openTable: false, mealTypes: ['Lunch', 'Dinner'], notes: 'Wood-fired Neapolitan pizza in Italy pavilion.' },
+        { id: 'ep-chefs', name: 'Chefs de France', location: 'EPCOT', type: 'Table Service', tier: 3, mobileOrder: false, openTable: false, mealTypes: ['Lunch', 'Dinner'], notes: 'Classic French bistro in France pavilion.' },
+        { id: 'ep-monsieur-paul', name: 'Monsieur Paul', location: 'EPCOT', type: 'Table Service', tier: 2, mobileOrder: false, openTable: false, mealTypes: ['Dinner'], notes: 'Upscale gastronomic French prix-fixe dining.' },
+        { id: 'ep-tutto', name: 'Tutto Italia Ristorante', location: 'EPCOT', type: 'Table Service', tier: 3, mobileOrder: false, openTable: false, mealTypes: ['Lunch', 'Dinner'], notes: 'Traditional Italian pasta & entrees.' },
+        { id: 'ep-san-angel', name: 'San Angel Inn Restaurante', location: 'EPCOT', type: 'Table Service', tier: 2, mobileOrder: false, openTable: false, mealTypes: ['Lunch', 'Dinner'], notes: 'Twilight Mexico pavilion atmosphere beside the boat ride.' },
+        { id: 'ep-la-hacienda', name: 'La Hacienda de San Angel', location: 'EPCOT', type: 'Table Service', tier: 2, mobileOrder: false, openTable: false, mealTypes: ['Dinner'], notes: 'Lagoon views; great for fireworks dinners.' },
+        { id: 'ep-biergarten', name: 'Biergarten Restaurant', location: 'EPCOT', type: 'Table Service', tier: 3, mobileOrder: false, openTable: false, mealTypes: ['Lunch', 'Dinner'], notes: 'Lively German buffet with live oompah band.' },
+        { id: 'ep-rose-crown', name: 'Rose & Crown Dining Room', location: 'EPCOT', type: 'Table Service', tier: 2, mobileOrder: false, openTable: false, mealTypes: ['Lunch', 'Dinner'], notes: 'British pub fare & patio fireworks viewing.' },
+        { id: 'ep-spice-road', name: 'Spice Road Table', location: 'EPCOT', type: 'Lounge', tier: 3, mobileOrder: false, openTable: false, mealTypes: ['Lunch', 'Dinner', 'Lounge'], notes: 'Mediterranean small plates right on the lagoon.' },
+        { id: 'ep-coral-reef', name: 'Coral Reef Restaurant', location: 'EPCOT', type: 'Table Service', tier: 3, mobileOrder: false, openTable: false, mealTypes: ['Lunch', 'Dinner'], notes: 'Aquarium views inside The Seas pavilion.' },
+        { id: 'ep-takumi-tei', name: 'Takumi-Tei', location: 'EPCOT', type: 'Table Service', tier: 1, mobileOrder: false, openTable: false, mealTypes: ['Dinner'], notes: 'Ultra-signature Japanese omakase experience.' },
+        { id: 'ep-shiki-sai', name: 'Shiki-Sai: Sushi Izakaya', location: 'EPCOT', type: 'Table Service', tier: 2, mobileOrder: false, openTable: false, mealTypes: ['Lunch', 'Dinner'], notes: 'Seasonal Japanese izakaya with lagoon views.' },
+
+        // ---- EPCOT: QUICK SERVICE / MOBILE ORDER (8) ----
+        { id: 'qs-ep-regal', name: 'Regal Eagle Smokehouse', location: 'EPCOT', type: 'Quick Service', tier: 'QS', mobileOrder: true, openTable: false, mealTypes: ['Lunch', 'Dinner'], notes: 'Great BBQ & large indoor seating in American Adventure.' },
+        { id: 'qs-ep-connections', name: 'Connections Eatery', location: 'EPCOT', type: 'Quick Service', tier: 'QS', mobileOrder: true, openTable: false, mealTypes: ['Lunch', 'Dinner'], notes: 'Modern burgers, pizza & salads with plenty of AC seating.' },
+        { id: 'qs-ep-sunshine', name: 'Sunshine Seasons', location: 'EPCOT', type: 'Quick Service', tier: 'QS', mobileOrder: true, openTable: false, mealTypes: ['Breakfast', 'Lunch', 'Dinner'], notes: 'Fresh food-court variety inside The Land pavilion.' },
+        { id: 'qs-ep-katsura', name: 'Katsura Grill', location: 'EPCOT', type: 'Quick Service', tier: 'QS', mobileOrder: false, openTable: false, mealTypes: ['Lunch', 'Dinner'], notes: 'Peaceful garden seating with teriyaki & udon in Japan.' },
+        { id: 'qs-ep-tangierine', name: 'Tangierine Cafe: Flavors of the Medina', location: 'EPCOT', type: 'Quick Service', tier: 'QS', mobileOrder: false, openTable: false, mealTypes: ['Lunch', 'Dinner'], notes: 'Skewers & festival booths in Morocco.' },
+        { id: 'qs-ep-cantina', name: 'La Cantina de San Angel', location: 'EPCOT', type: 'Quick Service', tier: 'QS', mobileOrder: false, openTable: false, mealTypes: ['Lunch', 'Dinner'], notes: 'Tacos & margaritas right on the water in Mexico.' },
+        { id: 'qs-ep-les-halles', name: 'Les Halles Boulangerie-Patisserie', location: 'EPCOT', type: 'Quick Service', tier: 'QS', mobileOrder: false, openTable: false, mealTypes: ['Breakfast', 'Lunch', 'Dinner'], notes: 'Amazing French bakery; best early morning in France.' },
+        { id: 'qs-ep-yorkshire', name: 'Yorkshire County Fish Shop', location: 'EPCOT', type: 'Quick Service', tier: 'QS', mobileOrder: false, openTable: false, mealTypes: ['Lunch', 'Dinner'], notes: 'Classic fish & chips window in the UK pavilion.' },
+
+        // ---- HOLLYWOOD STUDIOS: TABLE SERVICE / CHARACTER / LOUNGE (7) ----
+        { id: 'hs-ogas', name: "Oga's Cantina", location: 'Hollywood Studios', type: 'Lounge', tier: 2, mobileOrder: false, openTable: false, mealTypes: ['Breakfast', 'Lunch', 'Dinner', 'Lounge'], notes: 'Star Wars cantina (mostly standing); drinks & DJ R-3X.' },
+        { id: 'hs-roundup', name: 'Roundup Rodeo BBQ', location: 'Hollywood Studios', type: 'Table Service', tier: 2, mobileOrder: false, openTable: false, mealTypes: ['Lunch', 'Dinner'], notes: 'Family-style BBQ inside Toy Story Land.' },
+        { id: 'hs-scifi', name: 'Sci-Fi Dine-In Theater Restaurant', location: 'Hollywood Studios', type: 'Table Service', tier: 2, mobileOrder: false, openTable: false, mealTypes: ['Lunch', 'Dinner'], notes: 'Classic drive-in car booths watching retro sci-fi clips.' },
+        { id: 'hs-50s', name: "50's Prime Time Cafe", location: 'Hollywood Studios', type: 'Table Service', tier: 2, mobileOrder: false, openTable: false, mealTypes: ['Lunch', 'Dinner'], notes: 'Playful 1950s family kitchen comfort food.' },
+        { id: 'hs-hollywood-vine', name: 'Hollywood & Vine', location: 'Hollywood Studios', type: 'Character Dining', tier: 2, mobileOrder: false, openTable: false, mealTypes: ['Breakfast', 'Lunch', 'Dinner'], notes: 'Disney Jr. breakfast; Minnie’s Seasonal Dine lunch/dinner.' },
+        { id: 'hs-brown-derby', name: 'The Hollywood Brown Derby & Lounge', location: 'Hollywood Studios', type: 'Lounge', tier: 3, mobileOrder: false, openTable: false, mealTypes: ['Lunch', 'Dinner', 'Lounge'], notes: 'Famous Cobb salad & grapefruit cake; great walk-up lounge.' },
+        { id: 'hs-mama-melrose', name: "Mama Melrose's Ristorante Italiano", location: 'Hollywood Studios', type: 'Table Service', tier: 3, mobileOrder: false, openTable: false, mealTypes: ['Lunch', 'Dinner'], notes: 'Solid Italian sit-down option & Fantasmic! package.' },
+
+        // ---- HOLLYWOOD STUDIOS: QUICK SERVICE / MOBILE ORDER (7) ----
+        { id: 'qs-hs-docking', name: 'Docking Bay 7 Food and Cargo', location: 'Hollywood Studios', type: 'Quick Service', tier: 'QS', mobileOrder: true, openTable: false, mealTypes: ['Lunch', 'Dinner'], notes: 'Best indoor themed QS in Galaxy’s Edge.' },
+        { id: 'qs-hs-woodys', name: "Woody's Lunch Box", location: 'Hollywood Studios', type: 'Quick Service', tier: 'QS', mobileOrder: true, openTable: false, mealTypes: ['Breakfast', 'Lunch', 'Dinner'], notes: 'Totchos & Lunch Box Tarts; Mobile Order early (limited shade).' },
+        { id: 'qs-hs-abc', name: 'ABC Commissary', location: 'Hollywood Studios', type: 'Quick Service', tier: 'QS', mobileOrder: true, openTable: false, mealTypes: ['Lunch', 'Dinner'], notes: 'Surprising menu upgrade + big air-conditioned dining room.' },
+        { id: 'qs-hs-backlot', name: 'Backlot Express', location: 'Hollywood Studios', type: 'Quick Service', tier: 'QS', mobileOrder: true, openTable: false, mealTypes: ['Lunch', 'Dinner'], notes: 'Easy burgers/tenders & plenty of seating.' },
+        { id: 'qs-hs-ronto', name: 'Ronto Roasters', location: 'Hollywood Studios', type: 'Quick Service', tier: 'QS', mobileOrder: true, openTable: false, mealTypes: ['Breakfast', 'Lunch', 'Dinner'], notes: 'Top-tier Ronto Wrap in Galaxy’s Edge.' },
+        { id: 'qs-hs-fairfax', name: 'Fairfax Fare', location: 'Hollywood Studios', type: 'Quick Service', tier: 'QS', mobileOrder: true, openTable: false, mealTypes: ['Lunch', 'Dinner'], notes: 'Loaded waffle bowls on Sunset Blvd.' },
+        { id: 'qs-hs-rosies', name: "Rosie's All-American Cafe", location: 'Hollywood Studios', type: 'Quick Service', tier: 'QS', mobileOrder: true, openTable: false, mealTypes: ['Lunch', 'Dinner'], notes: 'Fast outdoor Sunset Blvd backup spot.' },
+
+        // ---- ANIMAL KINGDOM: TABLE SERVICE / CHARACTER / LOUNGE (5) ----
+        { id: 'ak-tusker', name: 'Tusker House Restaurant', location: 'Animal Kingdom', type: 'Character Dining', tier: 2, mobileOrder: false, openTable: false, mealTypes: ['Breakfast', 'Lunch', 'Dinner'], notes: 'Safari Donald & friends buffet; late breakfast = brunch hack.' },
+        { id: 'ak-tiffins', name: 'Tiffins Restaurant', location: 'Animal Kingdom', type: 'Table Service', tier: 3, mobileOrder: false, openTable: false, mealTypes: ['Lunch', 'Dinner'], notes: 'Animal Kingdom’s signature restaurant; calm & delicious.' },
+        { id: 'ak-nomad', name: 'Nomad Lounge', location: 'Animal Kingdom', type: 'Lounge', tier: 3, mobileOrder: false, openTable: false, mealTypes: ['Lunch', 'Dinner', 'Lounge'], notes: 'Walk-up list via MDE. Famous churros & cocktails.' },
+        { id: 'ak-yak-yeti', name: 'Yak & Yeti Restaurant', location: 'Animal Kingdom', type: 'Table Service', tier: 2, mobileOrder: false, openTable: true, mealTypes: ['Lunch', 'Dinner'], notes: 'Books via OpenTable & Landry’s Select Club walk-up bypass!' },
+        { id: 'ak-rainforest', name: 'Rainforest Cafe at Animal Kingdom', location: 'Animal Kingdom', type: 'Table Service', tier: 3, mobileOrder: false, openTable: true, mealTypes: ['Breakfast', 'Lunch', 'Dinner'], notes: 'Outside park gates; OpenTable & Landry’s walk-up bypass.' },
+
+        // ---- ANIMAL KINGDOM: QUICK SERVICE / MOBILE ORDER (6) ----
+        { id: 'qs-ak-satuli', name: "Satu'li Canteen", location: 'Animal Kingdom', type: 'Quick Service', tier: 'QS', mobileOrder: true, openTable: false, mealTypes: ['Breakfast', 'Lunch', 'Dinner'], notes: 'Widely considered the best QS in all of WDW (Pandora bowls).' },
+        { id: 'qs-ak-flame', name: 'Flame Tree Barbecue', location: 'Animal Kingdom', type: 'Quick Service', tier: 'QS', mobileOrder: true, openTable: false, mealTypes: ['Lunch', 'Dinner'], notes: 'Smoked ribs & pulled pork with shaded waterfront seating.' },
+        { id: 'qs-ak-harambe', name: 'Harambe Market', location: 'Animal Kingdom', type: 'Quick Service', tier: 'QS', mobileOrder: true, openTable: false, mealTypes: ['Lunch', 'Dinner'], notes: 'Flavorful rice bowls & shaded courtyard in Africa.' },
+        { id: 'qs-ak-yak-cafe', name: 'Yak & Yeti Local Food Cafes', location: 'Animal Kingdom', type: 'Quick Service', tier: 'QS', mobileOrder: false, openTable: false, mealTypes: ['Lunch', 'Dinner'], notes: 'Quick window version of Yak & Yeti Asian favorites.' },
+        { id: 'qs-ak-restauranto', name: 'Restaurantosaurus', location: 'Animal Kingdom', type: 'Quick Service', tier: 'QS', mobileOrder: true, openTable: false, mealTypes: ['Lunch', 'Dinner'], notes: 'Easy burgers & tenders with big indoor seating.' },
+        { id: 'qs-ak-pizzafari', name: 'Pizzafari', location: 'Animal Kingdom', type: 'Quick Service', tier: 'QS', mobileOrder: true, openTable: false, mealTypes: ['Lunch', 'Dinner'], notes: 'Colorful indoor rooms & personal pizzas.' },
+
+        // ---- DISNEY RESORTS: TABLE SERVICE / CHARACTER / LOUNGE (28) ----
+        { id: 'rs-topolinos', name: "Topolino's Terrace (Riviera Resort)", location: 'Disney Resorts', type: 'Character Dining', tier: 1, mobileOrder: false, openTable: false, mealTypes: ['Breakfast', 'Dinner'], notes: 'Character breakfast is Tier 1 must-do; signature dinner.' },
+        { id: 'rs-california-grill', name: 'California Grill (Contemporary)', location: 'Disney Resorts', type: 'Table Service', tier: 1, mobileOrder: false, openTable: false, mealTypes: ['Dinner'], notes: 'Prix-fixe rooftop dining with MK fireworks viewing.' },
+        { id: 'rs-ohana', name: "'Ohana (Polynesian)", location: 'Disney Resorts', type: 'Character Dining', tier: 1, mobileOrder: false, openTable: false, mealTypes: ['Breakfast', 'Dinner'], notes: 'Lilo & Stitch breakfast; noodles & skewers at dinner.' },
+        { id: 'rs-chef-mickeys', name: "Chef Mickey's (Contemporary)", location: 'Disney Resorts', type: 'Character Dining', tier: 1, mobileOrder: false, openTable: false, mealTypes: ['Breakfast', 'Dinner'], notes: 'Fab Five buffet right on the monorail loop.' },
+        { id: 'rs-storybook', name: 'Storybook Dining at Artist Point (Wilderness Lodge)', location: 'Disney Resorts', type: 'Character Dining', tier: 1, mobileOrder: false, openTable: false, mealTypes: ['Dinner'], notes: 'Snow White, Grumpy, Dopey & the Evil Queen.' },
+        { id: 'rs-hoop-dee-doo', name: 'Hoop-Dee-Doo Musical Revue (Fort Wilderness)', location: 'Disney Resorts', type: 'Table Service', tier: 1, mobileOrder: false, openTable: false, mealTypes: ['Dinner'], notes: 'Pre-paid dinner show; classic family favorite.' },
+        { id: 'rs-trader-sams', name: "Trader Sam's Grog Grotto (Polynesian)", location: 'Disney Resorts', type: 'Lounge', tier: 1, mobileOrder: false, openTable: false, mealTypes: ['Lounge'], notes: 'Walk-up list only (no ADRs); interactive tiki bar.' },
+        { id: 'rs-boma', name: 'Boma – Flavors of Africa (Animal Kingdom Lodge)', location: 'Disney Resorts', type: 'Table Service', tier: 2, mobileOrder: false, openTable: false, mealTypes: ['Breakfast', 'Dinner'], notes: 'Widely loved buffet with Zebra Domes & POG juice.' },
+        { id: 'rs-jiko', name: 'Jiko – The Cooking Place (Animal Kingdom Lodge)', location: 'Disney Resorts', type: 'Table Service', tier: 3, mobileOrder: false, openTable: false, mealTypes: ['Dinner'], notes: 'Signature African-inspired dining & wine list.' },
+        { id: 'rs-sanaa', name: 'Sanaa (AKL – Kidani Village)', location: 'Disney Resorts', type: 'Table Service', tier: 2, mobileOrder: false, openTable: false, mealTypes: ['Lunch', 'Dinner'], notes: 'Savanna views & famous Indian-style bread service.' },
+        { id: 'rs-beaches-cream', name: 'Beaches & Cream Soda Shop (Beach Club)', location: 'Disney Resorts', type: 'Table Service', tier: 2, mobileOrder: false, openTable: false, mealTypes: ['Lunch', 'Dinner'], notes: 'Tiny diner famous for the Kitchen Sink sundae.' },
+        { id: 'rs-cape-may', name: 'Cape May Cafe (Beach Club)', location: 'Disney Resorts', type: 'Character Dining', tier: 2, mobileOrder: false, openTable: false, mealTypes: ['Breakfast', 'Dinner'], notes: 'Minnie’s Beach Bash breakfast; seafood buffet dinner.' },
+        { id: 'rs-ale-compass', name: 'Ale & Compass Restaurant (Yacht Club)', location: 'Disney Resorts', type: 'Table Service', tier: 3, mobileOrder: false, openTable: false, mealTypes: ['Breakfast', 'Lunch', 'Dinner'], notes: 'Underrated gem with great breakfast & Parker House rolls.' },
+        { id: 'rs-flying-fish', name: 'Flying Fish (BoardWalk)', location: 'Disney Resorts', type: 'Table Service', tier: 2, mobileOrder: false, openTable: false, mealTypes: ['Dinner'], notes: 'Signature seafood & steaks on the BoardWalk.' },
+        { id: 'rs-trattoria', name: 'Trattoria al Forno (BoardWalk)', location: 'Disney Resorts', type: 'Table Service', tier: 3, mobileOrder: false, openTable: false, mealTypes: ['Breakfast', 'Dinner'], notes: 'Hearty Italian breakfast & dinner.' },
+        { id: 'rs-narcoossees', name: "Narcoossee's (Grand Floridian)", location: 'Disney Resorts', type: 'Table Service', tier: 2, mobileOrder: false, openTable: false, mealTypes: ['Dinner'], notes: 'Waterfront signature dining with fireworks music.' },
+        { id: 'rs-citricos', name: 'Citricos (Grand Floridian)', location: 'Disney Resorts', type: 'Table Service', tier: 3, mobileOrder: false, openTable: false, mealTypes: ['Dinner'], notes: 'Mary Poppins-inspired upscale Florida cuisine.' },
+        { id: 'rs-gf-cafe', name: 'Grand Floridian Cafe', location: 'Disney Resorts', type: 'Table Service', tier: 3, mobileOrder: false, openTable: false, mealTypes: ['Breakfast', 'Lunch', 'Dinner'], notes: 'Flexible monorail-loop backup option.' },
+        { id: 'rs-1900-park-fare', name: '1900 Park Fare (Grand Floridian)', location: 'Disney Resorts', type: 'Character Dining', tier: 1, mobileOrder: false, openTable: false, mealTypes: ['Breakfast', 'Dinner'], notes: 'Reimagined Wish Makers buffet with popular characters.' },
+        { id: 'rs-steakhouse-71', name: 'Steakhouse 71 (Contemporary)', location: 'Disney Resorts', type: 'Table Service', tier: 2, mobileOrder: false, openTable: false, mealTypes: ['Breakfast', 'Lunch', 'Dinner'], notes: 'Walkable from MK; great burger & lounge.' },
+        { id: 'rs-whispering', name: 'Whispering Canyon Cafe (Wilderness Lodge)', location: 'Disney Resorts', type: 'Table Service', tier: 3, mobileOrder: false, openTable: false, mealTypes: ['Breakfast', 'Lunch', 'Dinner'], notes: 'All-you-care-to-enjoy skillets & playful servers.' },
+        { id: 'rs-toledo', name: 'Toledo – Tapas, Steak & Seafood (Coronado Springs)', location: 'Disney Resorts', type: 'Table Service', tier: 3, mobileOrder: false, openTable: false, mealTypes: ['Dinner'], notes: 'Rooftop tapas & steaks in Gran Destino Tower.' },
+        { id: 'rs-sebastians', name: "Sebastian's Bistro (Caribbean Beach)", location: 'Disney Resorts', type: 'Table Service', tier: 2, mobileOrder: false, openTable: false, mealTypes: ['Dinner'], notes: 'High-value family-style Caribbean dinner.' },
+        { id: 'rs-maya-grill', name: 'Maya Grill (Coronado Springs)', location: 'Disney Resorts', type: 'Table Service', tier: 3, mobileOrder: false, openTable: false, mealTypes: ['Dinner'], notes: 'Nuevo Latino dining near the main lobby.' },
+        { id: 'rs-boatwrights', name: "Boatwright's Dining Hall (Port Orleans Riverside)", location: 'Disney Resorts', type: 'Table Service', tier: 3, mobileOrder: false, openTable: false, mealTypes: ['Dinner'], notes: 'Southern comfort food & prime rib.' },
+        { id: 'rs-turf-club', name: 'The Turf Club Bar and Grill (Saratoga Springs)', location: 'Disney Resorts', type: 'Table Service', tier: 3, mobileOrder: false, openTable: false, mealTypes: ['Dinner'], notes: 'Quiet, easy-to-book steakhouse & lounge.' },
+        { id: 'rs-kona-cafe', name: 'Kona Cafe (Polynesian)', location: 'Disney Resorts', type: 'Table Service', tier: 3, mobileOrder: false, openTable: false, mealTypes: ['Breakfast', 'Lunch', 'Dinner'], notes: 'Tonga Toast breakfast & sushi dinner.' },
+        { id: 'rs-tambu', name: 'Tambu Lounge (Polynesian)', location: 'Disney Resorts', type: 'Lounge', tier: 3, mobileOrder: false, openTable: false, mealTypes: ['Lounge'], notes: 'Walk-up lounge serving Lapu Lapu & ’Ohana noodles.' },
+
+        // ---- DISNEY RESORTS: QUICK SERVICE / MOBILE ORDER (9) ----
+        { id: 'qs-rs-capt-cooks', name: "Capt. Cook's (Polynesian)", location: 'Disney Resorts', type: 'Quick Service', tier: 'QS', mobileOrder: true, openTable: false, mealTypes: ['Breakfast', 'Lunch', 'Dinner'], notes: 'Tonga Toast & Thai Coconut Meatballs via Mobile Order.' },
+        { id: 'qs-rs-gasparilla', name: 'Gasparilla Island Grill (Grand Floridian)', location: 'Disney Resorts', type: 'Quick Service', tier: 'QS', mobileOrder: true, openTable: false, mealTypes: ['Breakfast', 'Lunch', 'Dinner'], notes: 'Great monorail resort backup with outdoor castle views.' },
+        { id: 'qs-rs-contempo', name: 'Contempo Cafe (Contemporary)', location: 'Disney Resorts', type: 'Quick Service', tier: 'QS', mobileOrder: true, openTable: false, mealTypes: ['Breakfast', 'Lunch', 'Dinner'], notes: 'Monorail passes right overhead while you eat.' },
+        { id: 'qs-rs-mara', name: 'The Mara (Animal Kingdom Lodge)', location: 'Disney Resorts', type: 'Quick Service', tier: 'QS', mobileOrder: true, openTable: false, mealTypes: ['Breakfast', 'Lunch', 'Dinner'], notes: 'Grab Zebra Domes & quick bowls at AKL.' },
+        { id: 'qs-rs-centertown', name: 'Centertown Market (Caribbean Beach)', location: 'Disney Resorts', type: 'Quick Service', tier: 'QS', mobileOrder: true, openTable: false, mealTypes: ['Breakfast', 'Lunch', 'Dinner'], notes: 'Easy Caribbean-inspired bowls near the Skyliner.' },
+        { id: 'qs-rs-roaring', name: 'Roaring Fork (Wilderness Lodge)', location: 'Disney Resorts', type: 'Quick Service', tier: 'QS', mobileOrder: true, openTable: false, mealTypes: ['Breakfast', 'Lunch', 'Dinner'], notes: 'Cozy resort QS with signature 10-hour pulled pork.' },
+        { id: 'qs-rs-sassagoula', name: 'Sassagoula Floatworks (Port Orleans French Quarter)', location: 'Disney Resorts', type: 'Quick Service', tier: 'QS', mobileOrder: true, openTable: false, mealTypes: ['Breakfast', 'Lunch', 'Dinner'], notes: 'Po’boys, gumbo & easy resort dining.' },
+        { id: 'qs-rs-primo', name: 'Primo Piatto (Riviera Resort)', location: 'Disney Resorts', type: 'Quick Service', tier: 'QS', mobileOrder: true, openTable: false, mealTypes: ['Breakfast', 'Lunch', 'Dinner'], notes: 'Arguably the best resort QS on property (wood-fired pizza).' },
+        { id: 'qs-rs-pop', name: 'Everything POP Shopping & Dining (Pop Century)', location: 'Disney Resorts', type: 'Quick Service', tier: 'QS', mobileOrder: true, openTable: false, mealTypes: ['Breakfast', 'Lunch', 'Dinner'], notes: 'Big food court with tie-dye cheesecake.' },
+
+        // ---- DISNEY SPRINGS: TABLE SERVICE / LOUNGE (16) ----
+        { id: 'ds-homecomin', name: "Chef Art Smith's Homecomin'", location: 'Disney Springs', type: 'Table Service', tier: 1, mobileOrder: false, openTable: false, mealTypes: ['Lunch', 'Dinner'], notes: 'Books strictly via MDE; ultra-popular fried chicken.' },
+        { id: 'ds-boathouse', name: 'The BOATHOUSE', location: 'Disney Springs', type: 'Table Service', tier: 2, mobileOrder: false, openTable: true, mealTypes: ['Lunch', 'Dinner'], notes: 'OpenTable bypass! Great steaks, seafood & waterfront dock.' },
+        { id: 'ds-wine-bar-george', name: 'Wine Bar George', location: 'Disney Springs', type: 'Lounge', tier: 3, mobileOrder: false, openTable: true, mealTypes: ['Lunch', 'Dinner', 'Lounge'], notes: 'OpenTable bypass! Renowned small plates & wine list.' },
+        { id: 'ds-raglan-road', name: 'Raglan Road Irish Pub', location: 'Disney Springs', type: 'Table Service', tier: 2, mobileOrder: false, openTable: true, mealTypes: ['Lunch', 'Dinner'], notes: 'OpenTable bypass! Live Irish dancing & music.' },
+        { id: 'ds-morimoto', name: 'Morimoto Asia', location: 'Disney Springs', type: 'Table Service', tier: 2, mobileOrder: false, openTable: true, mealTypes: ['Lunch', 'Dinner'], notes: 'OpenTable bypass! Famous Peking duck & spare ribs.' },
+        { id: 'ds-paddlefish', name: 'Paddlefish', location: 'Disney Springs', type: 'Table Service', tier: 3, mobileOrder: false, openTable: true, mealTypes: ['Lunch', 'Dinner'], notes: 'OpenTable bypass! Rooftop lounge on the steamboat.' },
+        { id: 'ds-stk', name: 'STK Orlando', location: 'Disney Springs', type: 'Table Service', tier: 3, mobileOrder: false, openTable: true, mealTypes: ['Lunch', 'Dinner'], notes: 'OpenTable bypass! High-energy modern steakhouse.' },
+        { id: 'ds-frontera', name: 'Frontera Cocina', location: 'Disney Springs', type: 'Table Service', tier: 3, mobileOrder: false, openTable: true, mealTypes: ['Lunch', 'Dinner'], notes: 'OpenTable bypass! Rick Bayless modern Mexican.' },
+        { id: 'ds-maria-enzos', name: "Maria & Enzo's Ristorante", location: 'Disney Springs', type: 'Table Service', tier: 3, mobileOrder: false, openTable: true, mealTypes: ['Lunch', 'Dinner'], notes: 'OpenTable bypass! Sicilian dishes in an old airline terminal.' },
+        { id: 'ds-edison', name: 'The Edison', location: 'Disney Springs', type: 'Lounge', tier: 3, mobileOrder: false, openTable: true, mealTypes: ['Lunch', 'Dinner', 'Lounge'], notes: 'OpenTable bypass! Industrial gothic bar & burgers.' },
+        { id: 'ds-terralina', name: 'Terralina Crafted Italian', location: 'Disney Springs', type: 'Table Service', tier: 3, mobileOrder: false, openTable: true, mealTypes: ['Lunch', 'Dinner'], notes: 'OpenTable bypass! Relaxed Italian patio dining.' },
+        { id: 'ds-summer-house', name: 'Summer House on the Lake', location: 'Disney Springs', type: 'Table Service', tier: 2, mobileOrder: false, openTable: true, mealTypes: ['Lunch', 'Dinner'], notes: 'OpenTable bypass! California-inspired menu & Cookie Bar.' },
+        { id: 'ds-trex', name: 'T-REX Cafe', location: 'Disney Springs', type: 'Table Service', tier: 3, mobileOrder: false, openTable: true, mealTypes: ['Lunch', 'Dinner'], notes: 'OpenTable & Landry’s Select Club walk-up bypass!' },
+        { id: 'ds-rainforest', name: 'Rainforest Cafe at Disney Springs', location: 'Disney Springs', type: 'Table Service', tier: 3, mobileOrder: false, openTable: true, mealTypes: ['Lunch', 'Dinner'], notes: 'OpenTable & Landry’s Select Club walk-up bypass!' },
+        { id: 'ds-splitsville', name: 'Splitsville Luxury Lanes Dining', location: 'Disney Springs', type: 'Table Service', tier: 3, mobileOrder: false, openTable: true, mealTypes: ['Lunch', 'Dinner'], notes: 'OpenTable bypass! Great sushi & casual food.' },
+        { id: 'ds-jock-lindseys', name: "Jock Lindsey's Hangar Bar", location: 'Disney Springs', type: 'Lounge', tier: 3, mobileOrder: false, openTable: false, mealTypes: ['Lunch', 'Dinner', 'Lounge'], notes: 'Walk-up Indiana Jones-themed waterfront bar.' },
+
+        // ---- DISNEY SPRINGS: QUICK SERVICE / MOBILE ORDER (6) ----
+        { id: 'qs-ds-dluxe', name: 'D-Luxe Burger', location: 'Disney Springs', type: 'Quick Service', tier: 'QS', mobileOrder: true, openTable: false, mealTypes: ['Lunch', 'Dinner'], notes: 'Gourmet burgers, fresh-cut fries & gelato shakes.' },
+        { id: 'qs-ds-earl', name: 'Earl of Sandwich', location: 'Disney Springs', type: 'Quick Service', tier: 'QS', mobileOrder: false, openTable: false, mealTypes: ['Breakfast', 'Lunch', 'Dinner'], notes: 'Best budget-friendly hot sandwiches in Disney Springs.' },
+        { id: 'qs-ds-chicken', name: 'Chicken Guy!', location: 'Disney Springs', type: 'Quick Service', tier: 'QS', mobileOrder: false, openTable: false, mealTypes: ['Lunch', 'Dinner'], notes: 'Guy Fieri tenders & 20+ signature dipping sauces.' },
+        { id: 'qs-ds-polite', name: 'The Polite Pig', location: 'Disney Springs', type: 'Quick Service', tier: 'QS', mobileOrder: false, openTable: false, mealTypes: ['Lunch', 'Dinner'], notes: 'Top-tier modern BBQ & bourbon bar.' },
+        { id: 'qs-ds-blaze', name: "Blaze Fast-Fire'd Pizza", location: 'Disney Springs', type: 'Quick Service', tier: 'QS', mobileOrder: false, openTable: false, mealTypes: ['Lunch', 'Dinner'], notes: 'Fast build-your-own wood-fired pizza.' },
+        { id: 'qs-ds-cookes', name: 'Cookes of Dublin', location: 'Disney Springs', type: 'Quick Service', tier: 'QS', mobileOrder: false, openTable: false, mealTypes: ['Lunch', 'Dinner'], notes: 'Quick-service sister window to Raglan Road.' }
+      ];
+
+      let activeDirChip = 'ALL';
+      let activePlanChip = 'ALL';
+
+      // ---- BULLETPROOF CORE HELPERS ----
+      function cloneDefaultState() {
+        return {
+          guestType: 'resort',
+          adults: 2,
+          kids: 0,
+          party: 2,
+          stay1Name: '',
+          stay1In: '',
+          stay1Out: '',
+          hasSplitStay: false,
+          stay2Name: '',
+          stay2In: '',
+          viewMode: 'day',
+          daysParks: [],
+          plan: []
+        };
+      }
+
+      function escapeAttr(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/"/g, '&quot;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      }
+
+      function parseLocalDate(str) {
+        if (!str || typeof str !== 'string') return null;
+        const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str.trim());
+        if (!m) return null;
+        const y = parseInt(m[1], 10);
+        const mo = parseInt(m[2], 10) - 1;
+        const d = parseInt(m[3], 10);
+        const dt = new Date(y, mo, d);
+        if (dt.getFullYear() !== y || dt.getMonth() !== mo || dt.getDate() !== d) return null;
+        return dt;
+      }
+
+      function formatYMD(dateObj) {
+        if (!dateObj) return '';
+        const y = dateObj.getFullYear();
+        const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+        const d = String(dateObj.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function addDays(dateObj, n) {
+        const d = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+        d.setDate(d.getDate() + n);
+        return d;
+      }
+
+      function formatNiceDate(dateObj) {
+        if (!dateObj) return '—';
+        return dateObj.toLocaleDateString('en-US', {
+          weekday: 'short',
+          month: 'short',
+          day: 'numeric',
+          year: 'numeric'
+        });
+      }
+
+      function matchesCategoryChip(rest, chip) {
+        if (!rest || chip === 'ALL') return true;
+        if (chip === 'TS') return rest.type === 'Table Service';
+        if (chip === 'QS') return rest.type === 'Quick Service';
+        if (chip === 'MO') return !!rest.mobileOrder;
+        if (chip === 'CHAR') return rest.type === 'Character Dining';
+        if (chip === 'LOUNGE') return rest.type === 'Lounge';
+        if (chip === 'OT') return !!rest.openTable;
+        return true;
+      }
+
+      function normalizeResortValue(raw) {
+        if (!raw) return '';
+        const up = String(raw).trim().toUpperCase();
+        for (const grp of RESORT_GROUPS) {
+          for (const opt of grp.options) {
+            if (opt.value.toUpperCase() === up || opt.codes.includes(up)) {
+              return opt.value;
+            }
+          }
+        }
+        return '';
+      }
+
+      function showToast(msg, type = 'info') {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        const el = document.createElement('div');
+        const styles = {
+          info: 'bg-navy-900 text-white border-gold-400/50',
+          success: 'bg-emerald-700 text-white border-emerald-400/50',
+          warn: 'bg-amber-600 text-white border-amber-300/50'
+        };
+        el.className = `toast-enter px-4 py-2.5 rounded-xl shadow-lg border text-xs sm:text-sm font-semibold ${styles[type] || styles.info}`;
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => el.remove(), 260);
+        }, 2800);
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return cloneDefaultState();
+          const parsed = JSON.parse(raw);
+          const merged = Object.assign(cloneDefaultState(), parsed || {});
+          merged.adults = Math.max(1, Math.min(16, parseInt(merged.adults, 10) || 2));
+          merged.kids = Math.max(0, Math.min(12, parseInt(merged.kids, 10) || 0));
+          merged.party = merged.adults + merged.kids;
+          merged.stay1Name = normalizeResortValue(merged.stay1Name);
+          merged.stay2Name = normalizeResortValue(merged.stay2Name);
+          merged.stay1In = parseLocalDate(merged.stay1In) ? merged.stay1In : '';
+          merged.stay1Out = parseLocalDate(merged.stay1Out) ? merged.stay1Out : '';
+          merged.stay2In = parseLocalDate(merged.stay2In) ? merged.stay2In : '';
+          if (!Array.isArray(merged.plan)) merged.plan = [];
+          if (!Array.isArray(merged.daysParks)) merged.daysParks = [];
+          return merged;
+        } catch (e) {
+          return cloneDefaultState();
+        }
+      }
+
+      let state = loadState();
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      // ---- DOM ELEMENT REFERENCES ----
+      const adultsSelect = document.getElementById('adultsSelect');
+      const kidsSelect = document.getElementById('kidsSelect');
+      const totalPartyDisplay = document.getElementById('totalPartyDisplay');
+      const gratuityBadge = document.getElementById('gratuityBadge');
+      const stay1Select = document.getElementById('stay1Select');
+      const stay2Select = document.getElementById('stay2Select');
+      const checkInInput = document.getElementById('checkIn');
+      const checkOutInput = document.getElementById('checkOut');
+      const stay2StartInput = document.getElementById('stay2Start');
+      const toggleSplitStay = document.getElementById('toggle-split-stay');
+      const stay2InputsBox = document.getElementById('stay2-inputs');
+      const guestResortBtn = document.getElementById('guest-resort-btn');
+      const guestOffPropBtn = document.getElementById('guest-offprop-btn');
+      const bookingWindowsOutput = document.getElementById('booking-windows-output');
+
+      function populateSelectors() {
+        if (adultsSelect) {
+          adultsSelect.innerHTML = Array.from({ length: 16 }, (_, i) => i + 1)
+            .map(n => `<option value="${n}">${n}</option>`).join('');
+        }
+        if (kidsSelect) {
+          kidsSelect.innerHTML = Array.from({ length: 13 }, (_, i) => i)
+            .map(n => `<option value="${n}">${n}</option>`).join('');
+        }
+
+        const resortOptionsHtml = '<option value="">— Select Resort —</option>' + RESORT_GROUPS.map(g =>
+          `<optgroup label="${g.label}">` +
+          g.options.map(o => `<option value="${o.value}">${o.value}</option>`).join('') +
+          '</optgroup>'
+        ).join('');
+
+        if (stay1Select) stay1Select.innerHTML = resortOptionsHtml;
+        if (stay2Select) stay2Select.innerHTML = resortOptionsHtml;
+      }
+
+      // ---- DATE CONSTRAINT SYNCHRONIZATION (Never reverts to today's date) ----
+      function syncDateConstraints() {
+        const dIn = parseLocalDate(state.stay1In);
+        const dOut = parseLocalDate(state.stay1Out);
+
+        if (checkOutInput) {
+          if (dIn) {
+            const minOutStr = formatYMD(addDays(dIn, 1));
+            checkOutInput.min = minOutStr;
+            if (!dOut || dOut <= dIn) {
+              state.stay1Out = minOutStr;
+              checkOutInput.value = minOutStr;
+            }
+          } else {
+            checkOutInput.removeAttribute('min');
+          }
+        }
+
+        const updatedOut = parseLocalDate(state.stay1Out);
+        if (stay2StartInput) {
+          if (dIn) {
+            stay2StartInput.min = formatYMD(addDays(dIn, 1));
+          } else {
+            stay2StartInput.removeAttribute('min');
+          }
+          if (updatedOut && dIn && updatedOut > addDays(dIn, 1)) {
+            stay2StartInput.max = formatYMD(addDays(updatedOut, -1));
+          } else {
+            stay2StartInput.removeAttribute('max');
+          }
+        }
+      }
+
+      // ---- URL-PARAMETER AUTO-IMPORT ----
+      function applyUrlParamsIfPresent() {
+        const params = new URLSearchParams(window.location.search);
+        const keys = ['start', 'end', 'stay1', 'stay2', 'stay2Start', 'adults', 'kids', 'party', 'resort', 'days'];
+        if (!keys.some(k => params.has(k))) return;
+
+        if (params.has('start')) {
+          const s = params.get('start');
+          if (parseLocalDate(s)) state.stay1In = s;
+        }
+        if (params.has('end')) {
+          const e = params.get('end');
+          if (parseLocalDate(e)) state.stay1Out = e;
+        }
+        if (params.has('stay1')) {
+          const mapped = normalizeResortValue(params.get('stay1'));
+          if (mapped) {
+            state.stay1Name = mapped;
+            state.guestType = mapped === 'Off-Property / Good Neighbor' ? 'offprop' : 'resort';
+          }
+        }
+        if (params.has('stay2') || params.has('stay2Start')) {
+          state.hasSplitStay = true;
+          if (params.has('stay2')) {
+            const mapped2 = normalizeResortValue(params.get('stay2'));
+            if (mapped2) state.stay2Name = mapped2;
+          }
+          if (params.has('stay2Start')) {
+            const s2 = params.get('stay2Start');
+            if (parseLocalDate(s2)) state.stay2In = s2;
+          }
+        }
+        if (params.has('adults') || params.has('kids')) {
+          if (params.has('adults')) {
+            const a = parseInt(params.get('adults'), 10);
+            if (!isNaN(a) && a >= 1) state.adults = Math.min(16, a);
+          }
+          if (params.has('kids')) {
+            const k = parseInt(params.get('kids'), 10);
+            if (!isNaN(k) && k >= 0) state.kids = Math.min(12, k);
+          }
+          state.party = state.adults + state.kids;
+        } else if (params.has('party')) {
+          const p = parseInt(params.get('party'), 10);
+          if (!isNaN(p) && p > 0) {
+            state.adults = Math.min(16, p);
+            state.kids = 0;
+            state.party = state.adults;
+          }
+        }
+        if (params.has('resort')) {
+          state.guestType = params.get('resort') === 'false' ? 'offprop' : 'resort';
+        }
+        if (params.has('days')) {
+          state.daysParks = params.get('days').split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
+        }
+
+        syncDateConstraints();
+        saveState();
+
+        const banner = document.getElementById('import-banner');
+        const bannerText = document.getElementById('import-banner-text');
+        if (banner && bannerText) {
+          const parts = [];
+          if (state.stay1In) parts.push(`Start ${state.stay1In}`);
+          if (state.stay1Name) parts.push(state.stay1Name);
+          if (state.hasSplitStay && state.stay2Name) parts.push(`Split → ${state.stay2Name}`);
+          if (state.party) parts.push(`Party of ${state.party}`);
+          bannerText.textContent = `Loaded trip details from Park Planner${parts.length ? ' (' + parts.join(' • ') + ')' : ''}.`;
+          banner.classList.remove('hidden');
+        }
+      }
+
+      // ---- BADGES & HELPERS ----
+      function getTripDaysList() {
+        const list = ['Unscheduled'];
+        const dIn = parseLocalDate(state.stay1In);
+        const dOut = parseLocalDate(state.stay1Out);
+        const count = (dIn && dOut && dOut >= dIn)
+          ? Math.min(Math.round((dOut - dIn) / 86400000) + 1, 21)
+          : Math.max(state.daysParks.length, 7);
+
+        for (let i = 0; i < count; i++) {
+          const code = state.daysParks[i] || '';
+          const parkLabel = PARK_CODE_MAP[code] || code;
+          const datePart = dIn ? ` (${addDays(dIn, i).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })})` : '';
+          list.push(`Day ${i + 1}${datePart}${parkLabel ? ' – ' + parkLabel : ''}`);
+        }
+        return list;
+      }
+
+      function tierBadge(rest) {
+        if (!rest) return '';
+        if (rest.tier === 'QS' || rest.type === 'Quick Service') {
+          return '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-teal-50 text-teal-800 border border-teal-200">Quick Service • No ADR</span>';
+        }
+        if (rest.tier === 1) return '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-red-100 text-red-800 border border-red-200">Tier 1 • Hardest</span>';
+        if (rest.tier === 2) return '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-200">Tier 2 • Popular</span>';
+        return '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">Tier 3 • Moderate</span>';
+      }
+
+      function typeOrChannelBadge(rest) {
+        if (!rest) return '';
+        const badges = [];
+        if (rest.type === 'Character Dining') {
+          badges.push('<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-800 border border-rose-200">Character Dining</span>');
+        } else if (rest.type === 'Lounge') {
+          badges.push('<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-purple-50 text-purple-800 border border-purple-200">Lounge</span>');
+        }
+        if (rest.mobileOrder) {
+          badges.push('<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">Mobile Order</span>');
+        }
+        if (rest.openTable) {
+          badges.push('<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-sky-50 text-sky-800 border border-sky-200">OpenTable Bypass</span>');
+        }
+        if (badges.length === 0 && rest.type === 'Quick Service') {
+          badges.push('<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">Walk-Up Counter</span>');
+        }
+        return badges.join(' ');
+      }
+
+      // ---- CHIP STYLING HELPERS ----
+      const CHIP_INACTIVE_CLASSES = {
+        ALL: 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition',
+        TS: 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition',
+        QS: 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100 transition',
+        MO: 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition',
+        CHAR: 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-800 border border-rose-200 hover:bg-rose-100 transition',
+        LOUNGE: 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-purple-50 text-purple-800 border border-purple-200 hover:bg-purple-100 transition',
+        OT: 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-sky-50 text-sky-800 border border-sky-200 hover:bg-sky-100 transition'
+      };
+
+      function updateChipGroupStyles(selector, attrName, activeValue, baseClass) {
+        document.querySelectorAll(selector).forEach(b => {
+          const val = b.getAttribute(attrName) || 'ALL';
+          if (val === activeValue) {
+            b.className = `${baseClass} px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#0f172a] text-white transition shadow-sm`;
+          } else {
+            b.className = `${baseClass} ${CHIP_INACTIVE_CLASSES[val] || CHIP_INACTIVE_CLASSES.ALL}`;
+          }
+        });
+      }
+
+      // ---- TAB SWITCHING ----
+      function switchTab(target) {
+        const tabs = {
+          plan: { btn: document.getElementById('tab-plan'), panel: document.getElementById('panel-plan') },
+          directory: { btn: document.getElementById('tab-directory'), panel: document.getElementById('panel-directory') },
+          strategy: { btn: document.getElementById('tab-strategy'), panel: document.getElementById('panel-strategy') }
+        };
+        Object.keys(tabs).forEach(k => {
+          const { btn, panel } = tabs[k];
+          if (!btn || !panel) return;
+          const active = k === target;
+          panel.classList.toggle('hidden', !active);
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+          btn.className = active
+            ? 'tab-active px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2'
+            : 'tab-inactive px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2';
+        });
+      }
+
+      // ---- RENDERERS ----
+      function renderInputs() {
+        if (adultsSelect) adultsSelect.value = String(state.adults);
+        if (kidsSelect) kidsSelect.value = String(state.kids);
+        state.party = state.adults + state.kids;
+
+        if (totalPartyDisplay) totalPartyDisplay.textContent = `Total Party: ${state.party}`;
+        if (gratuityBadge) gratuityBadge.classList.toggle('hidden', state.party < 6);
+
+        if (stay1Select) stay1Select.value = state.stay1Name || '';
+        if (stay2Select) stay2Select.value = state.stay2Name || '';
+        if (checkInInput) checkInInput.value = state.stay1In || '';
+        if (checkOutInput) checkOutInput.value = state.stay1Out || '';
+        if (stay2StartInput) stay2StartInput.value = state.stay2In || '';
+        if (toggleSplitStay) toggleSplitStay.checked = !!state.hasSplitStay;
+        if (stay2InputsBox) stay2InputsBox.classList.toggle('hidden', !state.hasSplitStay);
+
+        syncDateConstraints();
+
+        if (guestResortBtn && guestOffPropBtn) {
+          if (state.guestType === 'resort') {
+            guestResortBtn.className = 'px-3 py-1.5 rounded-md transition bg-navy-900 text-white shadow-sm';
+            guestOffPropBtn.className = 'px-3 py-1.5 rounded-md transition text-slate-700 hover:text-navy-900';
+          } else {
+            guestOffPropBtn.className = 'px-3 py-1.5 rounded-md transition bg-navy-900 text-white shadow-sm';
+            guestResortBtn.className = 'px-3 py-1.5 rounded-md transition text-slate-700 hover:text-navy-900';
+          }
+        }
+
+        const dBtn = document.getElementById('view-by-day-btn');
+        const pBtn = document.getElementById('view-by-priority-btn');
+        if (dBtn && pBtn) {
+          if (state.viewMode === 'day') {
+            dBtn.className = 'px-3 py-1.5 rounded-md bg-navy-900 text-white transition';
+            pBtn.className = 'px-3 py-1.5 rounded-md text-slate-700 hover:text-navy-900 transition';
+          } else {
+            pBtn.className = 'px-3 py-1.5 rounded-md bg-navy-900 text-white transition';
+            dBtn.className = 'px-3 py-1.5 rounded-md text-slate-700 hover:text-navy-900 transition';
+          }
+        }
+      }
+
+      function renderBookingWindows() {
+        if (!bookingWindowsOutput) return;
+        const d1 = parseLocalDate(state.stay1In);
+        const d2 = state.hasSplitStay ? parseLocalDate(state.stay2In) : null;
+        let html = '';
+
+        if (!d1) {
+          html = `
+            <div class="rounded-xl bg-slate-50 border border-dashed border-slate-300 p-4 text-center">
+              <p class="text-sm font-bold text-navy-900">Enter a Check-In Date</p>
+              <p class="text-xs text-slate-600 mt-1">We'll calculate your exact <strong>60-day booking window</strong> opening at <strong>6:00 AM ET</strong>.</p>
+            </div>
+          `;
+        } else {
+          const w1 = addDays(d1, -60);
+          const s1Label = state.stay1Name ? `Stay 1 (${state.stay1Name})` : 'Stay 1';
+          const note = state.guestType === 'resort'
+            ? 'Book Stay 1 + up to 10 days from check-in'
+            : 'Off-property: Book 60 days out, 1 day at a time';
+          html += `
+            <div class="rounded-xl bg-navy-900 text-white p-4 shadow-sm">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-gold-400">${s1Label} Opens</span>
+                <span class="text-[11px] bg-white/15 px-2 py-0.5 rounded-full text-slate-100">6:00 AM ET</span>
+              </div>
+              <p class="text-xl font-extrabold mt-1">${formatNiceDate(w1)}</p>
+              <p class="text-xs text-slate-300 mt-1">${note}</p>
+            </div>
+          `;
+        }
+
+        if (state.hasSplitStay) {
+          if (!d2) {
+            html += `<div class="rounded-xl bg-amber-50 border border-dashed border-amber-400 p-3 text-center text-xs font-semibold text-amber-900">Enter Stay 2 Check-In Date for your second 60-day window.</div>`;
+          } else {
+            const w2 = addDays(d2, -60);
+            const s2Label = state.stay2Name ? `Stay 2 (${state.stay2Name})` : 'Stay 2';
+            html += `
+              <div class="rounded-xl bg-amber-50 border border-amber-400 p-4 text-navy-900">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold uppercase tracking-wider text-amber-900">${s2Label} Opens</span>
+                  <span class="text-[11px] bg-amber-200 px-2 py-0.5 rounded-full text-amber-950 font-semibold">6:00 AM ET</span>
+                </div>
+                <p class="text-lg font-extrabold mt-1">${formatNiceDate(w2)}</p>
+                <p class="text-xs text-amber-900/80 mt-0.5">Separate 60-day window for split stay.</p>
+              </div>
+            `;
+          }
+        }
+
+        bookingWindowsOutput.innerHTML = html;
+
+        const printMeta = document.getElementById('print-meta');
+        if (printMeta) {
+          printMeta.textContent = `Party: ${state.party} (${state.adults} Adults, ${state.kids} Kids)` +
+            (state.stay1In ? ` • Check-In: ${state.stay1In}` : '') +
+            (state.stay1Out ? ` • Check-Out: ${state.stay1Out}` : '') +
+            (state.stay1Name ? ` • ${state.stay1Name}` : '');
+        }
+      }
+
+      function renderDirectory() {
+        const searchEl = document.getElementById('dir-search');
+        const locEl = document.getElementById('dir-location');
+        const tierEl = document.getElementById('dir-tier');
+        const grid = document.getElementById('directory-grid');
+        const countEl = document.getElementById('dir-count');
+        if (!grid) return;
+
+        const search = searchEl ? searchEl.value.trim().toLowerCase() : '';
+        const loc = locEl ? locEl.value : 'ALL';
+        const tier = tierEl ? tierEl.value : 'ALL';
+
+        const filtered = DINING_DATABASE.filter(r => {
+          const isQS = r.type === 'Quick Service';
+          if (loc !== 'ALL' && r.location !== loc) return false;
+          if (tier === 'QS' && !isQS) return false;
+          if (tier !== 'ALL' && tier !== 'QS' && (isQS || String(r.tier) !== tier)) return false;
+          if (!matchesCategoryChip(r, activeDirChip)) return false;
+          if (search) {
+            const hay = `${r.name} ${r.location} ${r.type} ${r.mealTypes.join(' ')} ${r.notes} ${r.mobileOrder ? 'mobile order' : ''} ${r.openTable ? 'opentable' : ''}`.toLowerCase();
+            if (!hay.includes(search)) return false;
+          }
+          return true;
+        });
+
+        if (countEl) {
+          countEl.textContent = `Showing ${filtered.length} of ${DINING_DATABASE.length} dining locations`;
+        }
+
+        const daysList = getTripDaysList();
+        if (filtered.length === 0) {
+          grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm font-semibold text-slate-600">No restaurants match your current filters.</div>`;
+          return;
+        }
+
+        grid.innerHTML = filtered.map(r => {
+          const inPlan = state.plan.filter(p => p.restaurantId === r.id).length;
+          return `
+            <article class="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition p-4 flex flex-col justify-between gap-3">
+              <div class="space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-1.5">
+                  ${tierBadge(r)}
+                  <div class="flex flex-wrap gap-1">${typeOrChannelBadge(r)}</div>
+                </div>
+                <div>
+                  <h3 class="text-base font-bold text-navy-900 leading-snug">${r.name}</h3>
+                  <p class="text-xs font-medium text-slate-600">${r.location}</p>
+                </div>
+                <p class="text-xs text-slate-600 leading-relaxed">${r.notes}</p>
+                <div class="flex flex-wrap gap-1">
+                  ${r.mealTypes.map(m => `<span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700">${m}</span>`).join('')}
+                </div>
+              </div>
+              <div class="flex items-center gap-2 pt-2 border-t border-slate-100">
+                <select data-assign-day="${r.id}" class="flex-1 rounded-lg px-2 py-1.5 text-xs font-medium">
+                  ${daysList.map(d => `<option value="${escapeAttr(d)}">${d}</option>`).join('')}
+                </select>
+                <button type="button" data-add-id="${r.id}"
+                        class="px-3 py-1.5 rounded-lg bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold whitespace-nowrap transition shadow-sm">
+                  ${inPlan > 0 ? `+ Add (${inPlan})` : '+ Add to Plan'}
+                </button>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('[data-add-id]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-add-id');
+            const sel = grid.querySelector(`[data-assign-day="${id}"]`);
+            const chosenDay = sel ? sel.value : 'Unscheduled';
+            addToPlan(id, chosenDay);
+          });
+        });
+      }
+
+      function addToPlan(restaurantId, day) {
+        const rest = DINING_DATABASE.find(r => r.id === restaurantId);
+        if (!rest) return;
+        const maxP = state.plan.reduce((m, x) => Math.max(m, x.priority || 0), 0);
+        state.plan.push({
+          uid: 'd_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          restaurantId: rest.id,
+          day: day || 'Unscheduled',
+          time: '',
+          party: state.party || 2,
+          status: 'Planned',
+          alertService: 'None',
+          notes: '',
+          priority: maxP + 1
+        });
+        saveState();
+        renderPlan();
+        renderDirectory();
+        showToast(`Added "${rest.name}" to ${day}`, 'success');
+      }
+
+      function renderKPIs() {
+        const isQSItem = (p) => {
+          const r = DINING_DATABASE.find(x => x.id === p.restaurantId);
+          return r && r.type === 'Quick Service';
+        };
+        const total = state.plan.length;
+        const adrItems = state.plan.filter(p => !isQSItem(p));
+        const booked = adrItems.filter(p => p.status === 'Booked').length;
+        const alerts = adrItems.filter(p => p.status === 'Alert Set' || (p.alertService && p.alertService !== 'None')).length;
+        const needed = adrItems.filter(p => p.status !== 'Booked').length;
+        const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+        setTxt('plan-count-badge', total);
+        setTxt('kpi-total', total);
+        setTxt('kpi-booked', booked);
+        setTxt('kpi-alerts', alerts);
+        setTxt('kpi-needed', needed);
+      }
+
+      function planCardHTML(item, idx, total, daysList) {
+        const rest = DINING_DATABASE.find(r => r.id === item.restaurantId);
+        if (!rest) return '';
+        const isQS = rest.type === 'Quick Service';
+        return `
+          <div class="bg-white rounded-2xl border ${isQS ? 'border-teal-200' : 'border-slate-200'} shadow-sm p-4 card-shadow space-y-3" data-uid="${item.uid}">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div class="flex items-start gap-3">
+                <div class="flex flex-col items-center shrink-0">
+                  <span class="w-8 h-8 rounded-lg ${isQS ? 'bg-teal-700 text-white' : 'bg-navy-900 text-gold-400'} font-extrabold text-sm flex items-center justify-center">${isQS ? 'QS' : '#' + item.priority}</span>
+                  <div class="flex items-center gap-0.5 mt-1 no-print">
+                    <button type="button" data-move="up" data-uid="${item.uid}" ${idx === 0 ? 'disabled' : ''} class="px-1.5 py-0.5 text-[10px] rounded bg-slate-100 hover:bg-slate-200 disabled:opacity-30 font-bold">▲</button>
+                    <button type="button" data-move="down" data-uid="${item.uid}" ${idx === total - 1 ? 'disabled' : ''} class="px-1.5 py-0.5 text-[10px] rounded bg-slate-100 hover:bg-slate-200 disabled:opacity-30 font-bold">▼</button>
+                  </div>
+                </div>
+                <div>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <h4 class="text-base font-bold text-navy-900">${rest.name}</h4>
+                    ${tierBadge(rest)}
+                    ${typeOrChannelBadge(rest)}
+                  </div>
+                  <p class="text-xs text-slate-600 mt-0.5">${rest.location}${isQS ? ' • No 60-day ADR needed' : ''}</p>
+                </div>
+              </div>
+              <button type="button" data-remove-uid="${item.uid}" class="no-print px-2.5 py-1 rounded-lg text-xs font-semibold text-red-600 hover:bg-red-50 border border-red-200 transition">Remove</button>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 pt-2 border-t border-slate-100">
+              <div class="col-span-2 sm:col-span-1">
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Trip Day</label>
+                <select data-field="day" data-uid="${item.uid}" class="w-full rounded-lg px-2 py-1.5 text-xs">
+                  ${daysList.map(d => `<option value="${escapeAttr(d)}" ${item.day === d ? 'selected' : ''}>${d}</option>`).join('')}
+                  ${!daysList.includes(item.day) ? `<option value="${escapeAttr(item.day)}" selected>${item.day}</option>` : ''}
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Target Time</label>
+                <input type="time" data-field="time" data-uid="${item.uid}" value="${escapeAttr(item.time)}" class="w-full rounded-lg px-2 py-1.5 text-xs" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Party Size</label>
+                <input type="number" min="1" max="20" data-field="party" data-uid="${item.uid}" value="${escapeAttr(item.party)}" class="w-full rounded-lg px-2 py-1.5 text-xs" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Status</label>
+                <select data-field="status" data-uid="${item.uid}" class="w-full rounded-lg px-2 py-1.5 text-xs font-semibold">
+                  <option value="Planned" ${item.status === 'Planned' ? 'selected' : ''}>Planned</option>
+                  <option value="Booked" ${item.status === 'Booked' ? 'selected' : ''}>Booked</option>
+                  <option value="Alert Set" ${item.status === 'Alert Set' ? 'selected' : ''}>Alert Set</option>
+                  <option value="Waitlist/Backup" ${item.status === 'Waitlist/Backup' ? 'selected' : ''}>Waitlist / Backup</option>
+                </select>
+              </div>
+              <div class="col-span-2 sm:col-span-2 lg:col-span-2">
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Alert Service</label>
+                <select data-field="alertService" data-uid="${item.uid}" class="w-full rounded-lg px-2 py-1.5 text-xs">
+                  ${ALERT_SERVICES.map(s => `<option value="${s}" ${item.alertService === s ? 'selected' : ''}>${s}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+            <div>
+              <input type="text" data-field="notes" data-uid="${item.uid}" value="${escapeAttr(item.notes)}"
+                     placeholder="Confirmation # / Seating request / Backup notes..."
+                     class="w-full rounded-lg px-3 py-1.5 text-xs" />
+            </div>
+          </div>
+        `;
+      }
+
+      function renderPlan() {
+        renderKPIs();
+        const container = document.getElementById('my-plan-container');
+        const readoutEl = document.getElementById('plan-count-readout');
+        if (!container) return;
+
+        if (state.plan.length === 0) {
+          if (readoutEl) readoutEl.textContent = 'Showing 0 of 0 saved dining items';
+          container.innerHTML = `
+            <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center space-y-3">
+              <h3 class="text-lg font-bold text-navy-900">Your Dining Plan is Empty</h3>
+              <p class="text-sm text-slate-600 max-w-md mx-auto">Open the <strong>Dining Directory</strong> to add restaurants, assign them to trip days, rank your 6:00 AM priority order, and track alerts.</p>
+              <button type="button" id="empty-dir-btn" class="px-5 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-bold shadow-sm transition">Open Dining Directory</button>
+            </div>
+          `;
+          const emptyBtn = document.getElementById('empty-dir-btn');
+          if (emptyBtn) emptyBtn.addEventListener('click', () => switchTab('directory'));
+          return;
+        }
+
+        const sorted = [...state.plan].sort((a, b) => (a.priority || 0) - (b.priority || 0));
+        sorted.forEach((x, i) => { x.priority = i + 1; });
+        const filteredPlan = sorted.filter(item => {
+          const rest = DINING_DATABASE.find(r => r.id === item.restaurantId);
+          return matchesCategoryChip(rest, activePlanChip);
+        });
+
+        if (readoutEl) {
+          readoutEl.textContent = `Showing ${filteredPlan.length} of ${state.plan.length} saved dining item${state.plan.length === 1 ? '' : 's'}`;
+        }
+
+        if (filteredPlan.length === 0) {
+          container.innerHTML = `
+            <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center space-y-2.5">
+              <p class="text-sm font-semibold text-slate-700">No saved dining items match the selected filter.</p>
+              <button type="button" id="clear-plan-filter-btn" class="px-4 py-1.5 rounded-lg bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold transition">Show All Saved Items</button>
+            </div>
+          `;
+          const clearBtn = document.getElementById('clear-plan-filter-btn');
+          if (clearBtn) {
+            clearBtn.addEventListener('click', () => {
+              activePlanChip = 'ALL';
+              updateChipGroupStyles('.plan-chip', 'data-plan-chip', activePlanChip, 'plan-chip');
+              renderPlan();
+            });
+          }
+          return;
+        }
+
+        const daysList = getTripDaysList();
+
+        if (state.viewMode === 'priority') {
+          container.innerHTML = filteredPlan.map(it => planCardHTML(it, sorted.findIndex(x => x.uid === it.uid), sorted.length, daysList)).join('');
+        } else {
+          const groups = new Map();
+          filteredPlan.forEach(it => {
+            const k = it.day || 'Unscheduled';
+            if (!groups.has(k)) groups.set(k, []);
+            groups.get(k).push(it);
+          });
+          const keys = [...daysList.filter(d => groups.has(d))];
+          groups.forEach((_, k) => { if (!keys.includes(k)) keys.push(k); });
+
+          container.innerHTML = keys.map(k => `
+            <div class="space-y-2.5">
+              <div class="flex items-center gap-2 border-b border-slate-300 pb-1.5">
+                <span class="px-2.5 py-1 rounded-lg bg-navy-900 text-gold-400 text-xs font-bold">${k}</span>
+                <span class="text-xs font-medium text-slate-600">${groups.get(k).length} planned</span>
+              </div>
+              <div class="space-y-3">
+                ${groups.get(k).map(it => planCardHTML(it, sorted.findIndex(x => x.uid === it.uid), sorted.length, daysList)).join('')}
+              </div>
+            </div>
+          `).join('');
+        }
+
+        container.querySelectorAll('[data-field]').forEach(el => {
+          const evt = (el.tagName === 'INPUT' && el.type !== 'time') ? 'input' : 'change';
+          el.addEventListener(evt, () => {
+            const item = state.plan.find(p => p.uid === el.getAttribute('data-uid'));
+            if (!item) return;
+            const field = el.getAttribute('data-field');
+            item[field] = el.value;
+            saveState();
+            if (field === 'day' || field === 'status' || field === 'alertService') renderPlan();
+            else renderKPIs();
+          });
+        });
+
+        container.querySelectorAll('[data-remove-uid]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.plan = state.plan.filter(p => p.uid !== btn.getAttribute('data-remove-uid'));
+            saveState();
+            renderPlan();
+            renderDirectory();
+            showToast('Removed from plan', 'info');
+          });
+        });
+
+        container.querySelectorAll('[data-move]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const uid = btn.getAttribute('data-uid');
+            const dir = btn.getAttribute('data-move');
+            const s = [...state.plan].sort((a, b) => a.priority - b.priority);
+            const i = s.findIndex(p => p.uid === uid);
+            const j = dir === 'up' ? i - 1 : i + 1;
+            if (j < 0 || j >= s.length) return;
+            const tmp = s[i].priority;
+            s[i].priority = s[j].priority;
+            s[j].priority = tmp;
+            saveState();
+            renderPlan();
+          });
+        });
+      }
+
+      // ---- EXPORT FOR GOOGLE SHEETS ----
+      function exportForSheets() {
+        const headers = ['Priority', 'Restaurant', 'Location', 'Type', 'Tier', 'Mobile Order', 'OpenTable', 'Day', 'Target Time', 'Party', 'Status', 'Alert Service', 'Notes'];
+        const sorted = [...state.plan].sort((a, b) => (a.priority || 0) - (b.priority || 0));
+        const rows = sorted.map((p, idx) => {
+          const r = DINING_DATABASE.find(x => x.id === p.restaurantId);
+          return [
+            idx + 1,
+            r ? r.name : p.restaurantId,
+            r ? r.location : '',
+            r ? r.type : '',
+            r ? (r.tier === 'QS' ? 'Quick Service' : `Tier ${r.tier}`) : '',
+            r && r.mobileOrder ? 'Yes' : 'No',
+            r && r.openTable ? 'Yes' : 'No',
+            p.day || 'Unscheduled',
+            p.time || '',
+            p.party || state.party,
+            p.status || 'Planned',
+            p.alertService || 'None',
+            (p.notes || '').replace(/\t|\n/g, ' ')
+          ].join('\t');
+        });
+        const tsv = [headers.join('\t'), ...rows].join('\n');
+
+        const ta = document.createElement('textarea');
+        ta.value = tsv;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Copied TSV to clipboard! Paste directly into Google Sheets.', 'success');
+        } catch (err) {
+          showToast('Could not copy automatically. Try again.', 'warn');
+        }
+        ta.remove();
+      }
+
+      // ---- BIND ALL EVENT LISTENERS CLEANLY ----
+      function bindEvents() {
+        const on = (el, evt, fn) => { if (el) el.addEventListener(evt, fn); };
+
+        on(document.getElementById('tab-plan'), 'click', () => switchTab('plan'));
+        on(document.getElementById('tab-directory'), 'click', () => switchTab('directory'));
+        on(document.getElementById('tab-strategy'), 'click', () => switchTab('strategy'));
+        on(document.getElementById('jump-to-directory-btn'), 'click', () => switchTab('directory'));
+        on(document.getElementById('dismiss-import-banner'), 'click', () => {
+          const b = document.getElementById('import-banner');
+          if (b) b.classList.add('hidden');
+        });
+
+        on(document.getElementById('view-by-day-btn'), 'click', () => {
+          state.viewMode = 'day';
+          saveState();
+          renderInputs();
+          renderPlan();
+        });
+        on(document.getElementById('view-by-priority-btn'), 'click', () => {
+          state.viewMode = 'priority';
+          saveState();
+          renderInputs();
+          renderPlan();
+        });
+
+        on(guestResortBtn, 'click', () => {
+          state.guestType = 'resort';
+          saveState();
+          renderInputs();
+          renderBookingWindows();
+        });
+        on(guestOffPropBtn, 'click', () => {
+          state.guestType = 'offprop';
+          saveState();
+          renderInputs();
+          renderBookingWindows();
+        });
+
+        on(adultsSelect, 'change', (e) => {
+          state.adults = Math.max(1, Math.min(16, parseInt(e.target.value, 10) || 1));
+          state.party = state.adults + state.kids;
+          saveState();
+          renderInputs();
+          renderBookingWindows();
+          renderPlan();
+        });
+
+        on(kidsSelect, 'change', (e) => {
+          state.kids = Math.max(0, Math.min(12, parseInt(e.target.value, 10) || 0));
+          state.party = state.adults + state.kids;
+          saveState();
+          renderInputs();
+          renderBookingWindows();
+          renderPlan();
+        });
+
+        on(stay1Select, 'change', (e) => {
+          state.stay1Name = e.target.value;
+          if (state.stay1Name === 'Off-Property / Good Neighbor') {
+            state.guestType = 'offprop';
+          } else if (state.stay1Name) {
+            state.guestType = 'resort';
+          }
+          saveState();
+          renderInputs();
+          renderBookingWindows();
+        });
+
+        on(stay2Select, 'change', (e) => {
+          state.stay2Name = e.target.value;
+          saveState();
+          renderBookingWindows();
+        });
+
+        on(checkInInput, 'change', (e) => {
+          const val = e.target.value;
+          const dIn = parseLocalDate(val);
+          state.stay1In = dIn ? val : '';
+
+          if (dIn) {
+            const nextDayStr = formatYMD(addDays(dIn, 1));
+            if (checkOutInput) {
+              checkOutInput.min = nextDayStr;
+              const dOut = parseLocalDate(state.stay1Out);
+              if (!dOut || dOut <= dIn) {
+                state.stay1Out = nextDayStr;
+                checkOutInput.value = nextDayStr;
+              }
+            }
+          } else if (checkOutInput) {
+            checkOutInput.removeAttribute('min');
+          }
+
+          syncDateConstraints();
+          saveState();
+          renderBookingWindows();
+          renderDirectory();
+          renderPlan();
+        });
+
+        on(checkOutInput, 'change', (e) => {
+          const val = e.target.value;
+          const dOut = parseLocalDate(val);
+          const dIn = parseLocalDate(state.stay1In);
+
+          if (!val) {
+            state.stay1Out = '';
+          } else if (dOut && (!dIn || dOut > dIn)) {
+            state.stay1Out = val;
+          } else if (dIn && dOut && dOut <= dIn) {
+            const nextDayStr = formatYMD(addDays(dIn, 1));
+            state.stay1Out = nextDayStr;
+            e.target.value = nextDayStr;
+            showToast('Check-Out must be after Check-In', 'warn');
+          }
+
+          syncDateConstraints();
+          saveState();
+          renderBookingWindows();
+          renderDirectory();
+          renderPlan();
+        });
+
+        on(stay2StartInput, 'change', (e) => {
+          const val = e.target.value;
+          state.stay2In = parseLocalDate(val) ? val : '';
+          saveState();
+          renderBookingWindows();
+        });
+
+        on(toggleSplitStay, 'change', (e) => {
+          state.hasSplitStay = !!e.target.checked;
+          saveState();
+          renderInputs();
+          renderBookingWindows();
+        });
+
+        ['dir-search', 'dir-location', 'dir-tier'].forEach(id => {
+          const el = document.getElementById(id);
+          on(el, id === 'dir-search' ? 'input' : 'change', renderDirectory);
+        });
+
+        document.querySelectorAll('.dir-chip').forEach(btn => {
+          on(btn, 'click', () => {
+            activeDirChip = btn.getAttribute('data-chip') || 'ALL';
+            updateChipGroupStyles('.dir-chip', 'data-chip', activeDirChip, 'dir-chip');
+            renderDirectory();
+          });
+        });
+
+        document.querySelectorAll('.plan-chip').forEach(btn => {
+          on(btn, 'click', () => {
+            activePlanChip = btn.getAttribute('data-plan-chip') || 'ALL';
+            updateChipGroupStyles('.plan-chip', 'data-plan-chip', activePlanChip, 'plan-chip');
+            renderPlan();
+          });
+        });
+
+        on(document.getElementById('export-sheets-btn'), 'click', exportForSheets);
+        on(document.getElementById('print-btn'), 'click', () => window.print());
+
+        // Reset modal
+        const cModal = document.getElementById('confirm-modal');
+        on(document.getElementById('reset-plan-btn'), 'click', () => {
+          if (cModal) cModal.classList.remove('hidden');
+        });
+        on(document.getElementById('cancel-reset-btn'), 'click', () => {
+          if (cModal) cModal.classList.add('hidden');
+        });
+        on(document.getElementById('confirm-reset-btn'), 'click', () => {
+          state = cloneDefaultState();
+          activeDirChip = 'ALL';
+          activePlanChip = 'ALL';
+          updateChipGroupStyles('.dir-chip', 'data-chip', activeDirChip, 'dir-chip');
+          updateChipGroupStyles('.plan-chip', 'data-plan-chip', activePlanChip, 'plan-chip');
+          saveState();
+          renderInputs();
+          renderBookingWindows();
+          renderDirectory();
+          renderPlan();
+          if (cModal) cModal.classList.add('hidden');
+          showToast('All data reset', 'info');
+        });
+      }
+
+      // ---- INITIALIZE ----
+      populateSelectors();
+      applyUrlParamsIfPresent();
+      renderInputs();
+      renderBookingWindows();
+      renderDirectory();
+      renderPlan();
+      bindEvents();
+    });
+  </script>
+</body>
+</html>
